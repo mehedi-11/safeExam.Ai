@@ -34,6 +34,10 @@ import {
   TrendingUp,
   AlertCircle,
   Clock,
+  Edit,
+  User,
+  Mail,
+  Lock,
 } from "lucide-react";
 import Modal from "../components/Modal";
 import Papa from "papaparse";
@@ -91,8 +95,14 @@ export default function AdminDashboard() {
   const [isPendingTeacherModalOpen, setIsPendingTeacherModalOpen] =
     useState(false);
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
+  const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false);
 
   // Form Fields State
+  const [editProfileForm, setEditProfileForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+  });
   const [studentForm, setStudentForm] = useState({
     id: "",
     name: "",
@@ -180,13 +190,24 @@ export default function AdminDashboard() {
   };
 
   // --- Profile Actions ---
+  const handleOpenEditProfileModal = () => {
+    setEditProfileForm({
+      name: profile.name || "",
+      email: profile.email || "",
+      password: "",
+    });
+    setShowProfilePassword(false);
+    setIsEditProfileModalOpen(true);
+  };
+
   const handleProfileSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setSubmittingProfile(true);
     try {
-      await api.put("/admin/profile", profile);
+      await api.put("/admin/profile", editProfileForm);
       triggerSuccess("Profile credentials updated successfully");
+      setIsEditProfileModalOpen(false);
       fetchData();
     } catch (err) {
       setError(err.response?.data?.message || "Error updating profile");
@@ -1641,108 +1662,93 @@ export default function AdminDashboard() {
           {/* TAB: SETTINGS (Admin Profile) */}
 
           {activeTab === "settings" && (
-            <div className="max-w-2xl animate-fade-in space-y-6">
-              {/* Settings Lightweight Stats Banner */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-2">
-                <div className="bg-gradient-to-br from-white to-gray-50 border border-gray-200/80 rounded-2xl p-4 shadow-sm">
-                  <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Account Role</p>
-                  <h4 className="text-lg font-black text-gray-900 mt-0.5">
-                    {profile.is_super_admin ? "Super Admin" : "System Admin"}
-                  </h4>
-                  <p className="text-[11px] text-tomato-500 mt-1 font-semibold">Elevated Privileges</p>
-                </div>
-
-                <div className="bg-gradient-to-br from-white to-emerald-50/40 border border-emerald-100 rounded-2xl p-4 shadow-sm">
-                  <p className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">System Status</p>
-                  <h4 className="text-lg font-black text-gray-900 mt-0.5 flex items-center gap-1.5">
-                    Operational
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  </h4>
-                  <p className="text-[11px] text-emerald-700 mt-1 font-medium">MongoDB Connected</p>
-                </div>
-
-                <div className="bg-gradient-to-br from-white to-indigo-50/40 border border-indigo-100 rounded-2xl p-4 shadow-sm col-span-2 sm:col-span-1">
-                  <p className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider">Security Level</p>
-                  <h4 className="text-lg font-black text-gray-900 mt-0.5">256-bit JWT</h4>
-                  <p className="text-[11px] text-indigo-600 mt-1 font-medium">Encrypted Session</p>
-                </div>
-              </div>
-
-              <h4 className="font-bold text-gray-900 mb-4">
-                Admin Profile Settings
-              </h4>
-              <form
-                onSubmit={handleProfileSubmit}
-                className="bg-white border border-gray-200 rounded-2xl p-6 space-y-5"
-              >
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1.5 uppercase">
-                    Full Name
-                  </label>
-                  <input
-                    type="text"
-                    value={profile.name}
-                    onChange={(e) =>
-                      setProfile({ ...profile, name: e.target.value })
-                    }
-                    className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-gray-800 transition-colors"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1.5 uppercase">
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    value={profile.email}
-                    onChange={(e) =>
-                      setProfile({ ...profile, email: e.target.value })
-                    }
-                    className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-gray-800 transition-colors"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1.5 uppercase">
-                    New Password{" "}
-                    <span className="text-gray-500 font-normal lowercase">
-                      (leave blank to keep current)
-                    </span>
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showProfilePassword ? "text" : "password"}
-                      value={profile.password}
-                      onChange={(e) =>
-                        setProfile({ ...profile, password: e.target.value })
-                      }
-                      className="w-full px-4 pr-10 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-gray-800 transition-colors"
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setShowProfilePassword(!showProfilePassword)
-                      }
-                      className="absolute right-3 top-3 text-gray-500 hover:text-tomato-400 transition-colors"
-                    >
-                      {showProfilePassword ? (
-                        <EyeOff size={18} />
-                      ) : (
-                        <Eye size={18} />
-                      )}
-                    </button>
+            <div className="max-w-3xl animate-fade-in space-y-6">
+              {/* Profile Card with Top-Right Edit Button */}
+              <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+                <div className="p-6 border-b border-gray-100 flex items-center justify-between gap-4">
+                  <div>
+                    <h3 className="text-lg font-bold text-gray-900">Admin Profile Details</h3>
+                    <p className="text-xs text-gray-500 mt-0.5">Account identity & administrator credentials</p>
                   </div>
-                </div>
-                <div className="pt-2">
                   <button
-                    type="submit"
-                    disabled={submittingProfile}
-                    className="tomato-btn w-full md:w-auto py-2.5 px-6 flex items-center justify-center gap-2"
+                    type="button"
+                    onClick={handleOpenEditProfileModal}
+                    className="flex items-center gap-2 px-4 py-2 bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold rounded-xl transition-all shadow-sm cursor-pointer"
                   >
-                    {submittingProfile && <RefreshCw className="animate-spin shrink-0" size={16} />}
-                    <span>{submittingProfile ? "Updating Profile..." : "Update Profile"}</span>
+                    <Edit size={14} />
+                    <span>Edit Profile</span>
                   </button>
                 </div>
-              </form>
+
+                {/* Profile Overview Header */}
+                <div className="p-6 bg-gradient-to-r from-gray-50/80 to-white border-b border-gray-100 flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-2xl bg-gray-900 text-white flex items-center justify-center font-black text-xl shadow-sm shrink-0">
+                    {profile.name ? profile.name.charAt(0).toUpperCase() : "A"}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="text-base font-bold text-gray-900 truncate">
+                        {profile.name || "System Administrator"}
+                      </h4>
+                      <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border uppercase tracking-wider ${
+                        profile.is_super_admin 
+                          ? "bg-purple-50 text-purple-700 border-purple-200"
+                          : "bg-tomato-50 text-tomato-600 border-tomato-200"
+                      }`}>
+                        {profile.is_super_admin ? "Super Admin" : "System Admin"}
+                      </span>
+                    </div>
+                    <p className="text-xs text-gray-500 mt-1 flex items-center gap-1.5 truncate">
+                      <Mail size={13} className="shrink-0 text-gray-400" />
+                      <span>{profile.email || "admin@exam.com"}</span>
+                    </p>
+                  </div>
+                </div>
+
+                {/* Read-only Information Fields */}
+                <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="bg-gray-50/70 border border-gray-100 rounded-xl p-4">
+                    <div className="flex items-center gap-2 text-gray-400 text-xs font-bold uppercase tracking-wider mb-1.5">
+                      <User size={14} className="text-gray-500" />
+                      <span>Full Name</span>
+                    </div>
+                    <p className="text-sm font-semibold text-gray-900">
+                      {profile.name || "System Administrator"}
+                    </p>
+                  </div>
+
+                  <div className="bg-gray-50/70 border border-gray-100 rounded-xl p-4">
+                    <div className="flex items-center gap-2 text-gray-400 text-xs font-bold uppercase tracking-wider mb-1.5">
+                      <Mail size={14} className="text-gray-500" />
+                      <span>Email Address</span>
+                    </div>
+                    <p className="text-sm font-semibold text-gray-900">
+                      {profile.email || "admin@exam.com"}
+                    </p>
+                  </div>
+
+                  <div className="bg-gray-50/70 border border-gray-100 rounded-xl p-4">
+                    <div className="flex items-center gap-2 text-gray-400 text-xs font-bold uppercase tracking-wider mb-1.5">
+                      <Shield size={14} className="text-gray-500" />
+                      <span>Account Privileges</span>
+                    </div>
+                    <p className="text-sm font-semibold text-gray-900">
+                      {profile.is_super_admin ? "Super Admin (Full System Access)" : "System Administrator"}
+                    </p>
+                  </div>
+
+                  <div className="bg-gray-50/70 border border-gray-100 rounded-xl p-4">
+                    <div className="flex items-center gap-2 text-gray-400 text-xs font-bold uppercase tracking-wider mb-1.5">
+                      <Lock size={14} className="text-gray-500" />
+                      <span>Password</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-mono tracking-widest text-gray-700">••••••••••••</span>
+                      <span className="text-[11px] text-gray-400 font-medium">Encrypted &amp; Secure</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
 
@@ -2250,6 +2256,98 @@ export default function AdminDashboard() {
             {submittingModal && <RefreshCw className="animate-spin shrink-0" size={16} />}
             <span>{submittingModal ? "Saving Teacher..." : "Submit (Approve Directly)"}</span>
           </button>
+        </form>
+      </Modal>
+
+      {/* Modal: Edit Admin Profile */}
+      <Modal
+        isOpen={isEditProfileModalOpen}
+        onClose={() => setIsEditProfileModalOpen(false)}
+        title="Edit Admin Profile"
+      >
+        <form onSubmit={handleProfileSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-gray-700 mb-1.5 uppercase">
+              Full Name
+            </label>
+            <input
+              type="text"
+              required
+              value={editProfileForm.name}
+              onChange={(e) =>
+                setEditProfileForm({ ...editProfileForm, name: e.target.value })
+              }
+              className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-gray-800 transition-colors"
+              placeholder="e.g. System Administrator"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-gray-700 mb-1.5 uppercase">
+              Email Address
+            </label>
+            <input
+              type="email"
+              required
+              value={editProfileForm.email}
+              onChange={(e) =>
+                setEditProfileForm({ ...editProfileForm, email: e.target.value })
+              }
+              className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-gray-800 transition-colors"
+              placeholder="e.g. admin@exam.com"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-gray-700 mb-1.5 uppercase">
+              New Password{" "}
+              <span className="text-gray-400 font-normal lowercase">
+                (leave blank to keep current)
+              </span>
+            </label>
+            <div className="relative">
+              <input
+                type={showProfilePassword ? "text" : "password"}
+                value={editProfileForm.password}
+                onChange={(e) =>
+                  setEditProfileForm({ ...editProfileForm, password: e.target.value })
+                }
+                className="w-full px-4 pr-10 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-gray-800 transition-colors"
+                placeholder="Enter new password if changing"
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  setShowProfilePassword(!showProfilePassword)
+                }
+                className="absolute right-3 top-3 text-gray-500 hover:text-tomato-400 transition-colors"
+              >
+                {showProfilePassword ? (
+                  <EyeOff size={18} />
+                ) : (
+                  <Eye size={18} />
+                )}
+              </button>
+            </div>
+          </div>
+
+          <div className="pt-3 flex items-center justify-end gap-3 border-t border-gray-100">
+            <button
+              type="button"
+              onClick={() => setIsEditProfileModalOpen(false)}
+              className="px-4 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-600 hover:bg-gray-50 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submittingProfile}
+              className="tomato-btn py-2 px-6 flex items-center justify-center gap-2"
+            >
+              {submittingProfile && <RefreshCw className="animate-spin shrink-0" size={15} />}
+              <span>{submittingProfile ? "Saving Changes..." : "Save Changes"}</span>
+            </button>
+          </div>
         </form>
       </Modal>
 

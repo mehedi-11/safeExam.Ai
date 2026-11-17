@@ -226,6 +226,25 @@ export default function Login() {
         
         {/* LEFT COLUMN: Role-specific Animated Workspace & Branding */}
         <div className="md:w-5/12 bg-gradient-to-b from-slate-50 via-gray-50 to-orange-50/20 p-8 sm:p-10 flex flex-col items-center justify-center text-center border-b md:border-b-0 md:border-r border-gray-100 shrink-0">
+          {/* Top Text / Branding */}
+          <div className="mb-2.5 flex items-center justify-center">
+            <span className={`text-[10px] uppercase tracking-wider font-extrabold px-2.5 py-0.5 rounded-full border ${roleVisual.badgeColor}`}>
+              {roleVisual.badge}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 font-black text-2xl text-gray-900 tracking-tight">
+            <div className="w-8 h-8 rounded-lg bg-gray-900 text-white flex items-center justify-center shadow-sm">
+              <BookOpen size={16} />
+            </div>
+            <span>SExam<span className="text-tomato-500">.AI</span></span>
+          </div>
+
+          <p className="text-xs text-gray-500 mt-1 mb-6 font-medium">
+            {roleVisual.subtitle}
+          </p>
+
+          {/* Bottom Image / GIF */}
           <div className="w-full max-w-[280px] overflow-hidden rounded-2xl shadow-sm border border-gray-200/70 bg-white p-2">
             <img 
               key={role}
@@ -234,22 +253,6 @@ export default function Login() {
               className="w-full h-44 sm:h-48 object-contain rounded-xl select-none transition-all duration-300"
             />
           </div>
-
-          <div className="mt-4 flex items-center justify-center">
-            <span className={`text-[10px] uppercase tracking-wider font-extrabold px-2.5 py-0.5 rounded-full border ${roleVisual.badgeColor}`}>
-              {roleVisual.badge}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 mt-3 font-black text-2xl text-gray-900 tracking-tight">
-            <div className="w-8 h-8 rounded-lg bg-gray-900 text-white flex items-center justify-center shadow-sm">
-              <BookOpen size={16} />
-            </div>
-            <span>SExam<span className="text-tomato-500">.AI</span></span>
-          </div>
-          <p className="text-xs text-gray-500 mt-1 font-medium">
-            {roleVisual.subtitle}
-          </p>
         </div>
 
         {/* RIGHT COLUMN: Clean Login Form */}
