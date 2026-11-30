@@ -4,6 +4,7 @@ const EventRegistration = require('../models/EventRegistration');
 const Exam = require('../models/Exam');
 const Student = require('../models/Student');
 const StudentExam = require('../models/StudentExam');
+const notifyAdmin = require('../utils/notifyAdmin');
 
 exports.createEvent = async (req, res) => {
   try {
@@ -28,6 +29,12 @@ exports.createEvent = async (req, res) => {
     });
 
     await newEvent.save();
+    await notifyAdmin({
+      title: 'New Event Created',
+      message: `Event "${title}" was created.`,
+      category: 'Event',
+      severity: 'success',
+    });
     return res.status(201).json({ message: 'Event created successfully', event: newEvent });
   } catch (err) {
     console.error(err);
@@ -107,6 +114,13 @@ exports.registerForEvent = async (req, res) => {
       security_code
     });
     await reg.save();
+
+    await notifyAdmin({
+      title: 'New Event Registration',
+      message: `${name} (${email}) registered for "${event.title}".`,
+      category: 'Registration',
+      severity: 'success',
+    });
 
     return res.json({ success: true, message: 'Registered successfully', registration: reg });
   } catch (err) {

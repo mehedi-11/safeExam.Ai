@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../api/axiosConfig';
 import { UserSquare, Mail, KeyRound, ArrowLeft, ShieldAlert, BadgeCheck, Eye, EyeOff, Loader2 } from 'lucide-react';
@@ -18,10 +18,11 @@ export default function Register() {
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  
+
   // OTP States
   const [otpStep, setOtpStep] = useState(1); // 1 = Form, 2 = OTP Verification
   const [enteredOtp, setEnteredOtp] = useState('');
+  const [registrationComplete, setRegistrationComplete] = useState(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -64,31 +65,32 @@ export default function Register() {
       }
     }
 
-    let endpoint = '';
-    let payload = {};
+    let endpoint;
+    let payload;
 
     if (role === 'teacher') {
       endpoint = '/auth/register/teacher';
-      payload = { 
-        name: formData.name, 
-        email: formData.email, 
-        password: formData.password, 
-        otp: enteredOtp.trim() 
+      payload = {
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+        otp: enteredOtp.trim()
       };
     } else {
       endpoint = '/auth/register/student';
-      payload = { 
-        id: formData.id, 
-        name: formData.name, 
-        email: formData.email, 
-        password: formData.password, 
-        otp: enteredOtp.trim() 
+      payload = {
+        id: formData.id,
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+        otp: enteredOtp.trim()
       };
     }
 
     try {
       const response = await api.post(endpoint, payload);
       setSuccess(response.data.message);
+      setRegistrationComplete(true);
       setFormData({ id: '', name: '', email: '', password: '' });
       setOtpStep(1); // Reset step
       setEnteredOtp('');
@@ -100,7 +102,7 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-950 flex flex-col transition-colors duration-200">
       <Navbar />
 
       <div className="flex-grow flex items-center justify-center px-4 py-12">
@@ -109,8 +111,8 @@ export default function Register() {
           <div className="absolute top-0 left-0 right-0 h-1.5 bg-gray-900"></div>
 
           {/* Back button */}
-          <button 
-            onClick={() => navigate('/')} 
+          <button
+            onClick={() => navigate('/')}
             className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-tomato-400 mb-6 smooth-transition"
           >
             <ArrowLeft size={14} />
@@ -138,7 +140,7 @@ export default function Register() {
             </div>
           )}
 
-          {!success && otpStep === 1 && (
+          {!registrationComplete && otpStep === 1 && (
             <form onSubmit={handleSubmit} className="space-y-4">
               {role === 'student' && (
                 <div>
@@ -221,9 +223,9 @@ export default function Register() {
                 </div>
               </div>
 
-              <button 
-                type="submit" 
-                disabled={loading} 
+              <button
+                type="submit"
+                disabled={loading}
                 className="w-full tomato-btn py-3 mt-4 text-sm flex items-center justify-center gap-2"
               >
                 {loading && <Loader2 className="animate-spin shrink-0" size={18} />}
@@ -232,7 +234,7 @@ export default function Register() {
             </form>
           )}
 
-          {!success && otpStep === 2 && (
+          {!registrationComplete && otpStep === 2 && (
             <form onSubmit={handleSubmit} className="space-y-5 animate-fade-in">
               <div className="bg-tomato-50 border border-tomato-200 p-4 rounded-xl mb-4 text-center">
                 <p className="text-sm text-tomato-800">
@@ -255,17 +257,17 @@ export default function Register() {
               </div>
 
               <div className="flex gap-3">
-                <button 
-                  type="button" 
-                  onClick={() => setOtpStep(1)} 
+                <button
+                  type="button"
+                  onClick={() => setOtpStep(1)}
                   disabled={loading}
                   className="flex-1 py-3 text-sm font-semibold text-gray-500 bg-gray-100 hover:bg-dark-600 rounded-xl smooth-transition disabled:opacity-70"
                 >
                   Back
                 </button>
-                <button 
-                  type="submit" 
-                  disabled={loading || enteredOtp.length !== 6} 
+                <button
+                  type="submit"
+                  disabled={loading || enteredOtp.length !== 6}
                   className="flex-1 tomato-btn py-3 text-sm flex items-center justify-center gap-2"
                 >
                   {loading && <Loader2 className="animate-spin shrink-0" size={18} />}

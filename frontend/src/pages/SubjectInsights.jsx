@@ -7,6 +7,7 @@ import {
   Clock, Lightbulb, Brain, BookOpen
 } from 'lucide-react';
 import api from '../api/axiosConfig';
+import { formatDate } from '../utils/dateTime';
 
 export default function SubjectInsights({ exams: propExams, profile: propProfile, onRefresh }) {
   const [exams, setExams] = useState(propExams || []);
@@ -774,7 +775,7 @@ export default function SubjectInsights({ exams: propExams, profile: propProfile
                               {exam.title}
                               {exam.exam_date && (
                                 <span className="block text-[10px] text-gray-400 font-normal">
-                                  {new Date(exam.exam_date).toLocaleDateString()}
+                                  {formatDate(exam.exam_date)}
                                 </span>
                               )}
                             </td>

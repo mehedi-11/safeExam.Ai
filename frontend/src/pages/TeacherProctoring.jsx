@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import api from "../api/axiosConfig";
+import { formatTime } from "../utils/dateTime";
 import { 
   ArrowLeft, RefreshCw, ShieldAlert, Users, 
   CheckCircle, Clock, LogIn, FileText, Layers, X,
@@ -72,7 +73,7 @@ export default function TeacherProctoring() {
   const activeStudent = stats.students?.find(s => s.student_id === selectedStudentTab);
 
   return (
-    <div className="min-h-screen bg-white flex flex-col font-sans h-screen overflow-hidden">
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-950 flex flex-col font-sans h-screen overflow-hidden transition-colors duration-200">
       {/* Header matching Student Exam UI */}
       <div className="bg-white border-b border-gray-200 p-4 px-6 flex justify-between items-center shadow-sm z-10 flex-shrink-0">
         <div className="flex items-center gap-4">
@@ -407,8 +408,8 @@ export default function TeacherProctoring() {
                       {/* Bottom row: Time, Demerits, and Events count */}
                       <div className="flex items-center justify-between text-[10px] text-gray-500 font-mono pt-1.5 border-t border-gray-100 w-full">
                         <div className="truncate pr-1">
-                          In: {new Date(student.started_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                          {student.completed_at && ` • Out: ${new Date(student.completed_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
+                          In: {formatTime(student.started_at)}
+                          {student.completed_at && ` • Out: ${formatTime(student.completed_at)}`}
                         </div>
                         
                         <div className="flex items-center gap-1.5 shrink-0">

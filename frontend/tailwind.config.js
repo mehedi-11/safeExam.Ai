@@ -1,20 +1,30 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Nunito', 'system-ui', 'sans-serif'],
+        nunito: ['Nunito', 'system-ui', 'sans-serif'],
+        quantico: ['Quantico', 'monospace'],
+        josefin: ['"Josefin Sans"', 'sans-serif'],
+        fredoka: ['Fredoka', 'sans-serif'],
+        cormorant: ['"Cormorant Garamond"', 'serif'],
+        playwrite: ['"Playwrite FR Trad"', 'cursive'],
+      },
       borderRadius: {
         'none': '0px',
-        'sm': '0.125rem', // 2px
-        DEFAULT: '0.25rem', // 4px
-        'md': '0.375rem', // 6px
-        'lg': '0.5rem', // 8px
-        'xl': '0.75rem', // 12px
-        '2xl': '1rem', // 16px
-        '3xl': '1.5rem', // 24px
+        'sm': '0.125rem',
+        DEFAULT: '0.25rem',
+        'md': '0.375rem',
+        'lg': '0.5rem',
+        'xl': '0.75rem',
+        '2xl': '1rem',
+        '3xl': '1.5rem',
         'full': '9999px',
       },
       boxShadow: {
@@ -26,24 +36,28 @@ export default {
         '2xl': '0 25px 50px -12px rgb(0 0 0 / 0.25)',
         'inner': 'inset 0 2px 4px 0 rgb(0 0 0 / 0.05)',
         'none': 'none',
-        'clay': '0 1px 3px 0 rgb(0 0 0 / 0.1)',
-        'clay-sm': '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+        '3d-light': '0 10px 25px -5px rgba(15,23,42,0.08), 0 4px 0 0 rgba(203,213,225,0.85)',
+        '3d-dark': '0 10px 25px -5px rgba(0,0,0,0.45), 0 4px 0 0 rgba(15,23,42,0.95)',
+        '3d-tomato': '0 6px 0 0 #c3361d',
+        'clay': '0 10px 25px -5px rgba(15,23,42,0.08), 0 4px 0 0 rgba(203,213,225,0.85)',
+        'clay-sm': '0 6px 15px -3px rgba(15,23,42,0.06), 0 3px 0 0 rgba(203,213,225,0.8)',
       },
       colors: {
         gray: {
           50: '#f9fafb',
+          55: '#f6f7f9',
           100: '#f3f4f6',
           150: '#eceef1',
           200: '#e5e7eb',
           250: '#dadde2',
           300: '#d1d5db',
           400: '#9ca3af',
-          55: '#f6f7f9',
           500: '#6b7280',
           600: '#4b5563',
           700: '#374151',
           800: '#1f2937',
           900: '#111827',
+          950: '#030712',
         },
         dark: {
           50: '#f6f6f6',
@@ -57,18 +71,19 @@ export default {
           850: '#1e1e1e',
           900: '#111111',
         },
-        /* Primary Theme Palette (Clean Indigo) */
+        /* Signature Tomato (#FF6347) Accent Palette */
         tomato: {
-          50: '#eef2ff',
-          100: '#e0e7ff',
-          200: '#c7d2fe',
-          300: '#a5b4fc',
-          400: '#818cf8',
-          500: '#6366f1',
-          600: '#4f46e5',
-          700: '#4338ca',
-          800: '#3730a3',
-          900: '#312e81',
+          DEFAULT: '#FF6347',
+          50: '#fff2ef',
+          100: '#ffe1db',
+          200: '#ffc7bc',
+          300: '#ffa08e',
+          400: '#ff6347',
+          500: '#ff6347',
+          600: '#e23516',
+          700: '#c3361d',
+          800: '#9c2614',
+          900: '#812416',
         },
         clay: {
           50: '#f9fafb',
@@ -86,4 +101,4 @@ export default {
     },
   },
   plugins: [],
-}
+};

@@ -1,9 +1,11 @@
 import { AlertProvider } from './context/AlertContext';
+import { ThemeProvider } from './context/ThemeContext';
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import AdminDashboard from './pages/AdminDashboard';
+import AdminNotifications from './pages/AdminNotifications';
 import TeacherDashboard from './pages/TeacherDashboard';
 import StudentDashboard from './pages/StudentDashboard';
 import ExamInterface from './pages/ExamInterface';
@@ -28,7 +30,8 @@ const ProtectedRoute = ({ children, allowedRole }) => {
 
 function App() {
   return (
-    <AlertProvider>
+    <ThemeProvider>
+      <AlertProvider>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Routes>
         {/* Public Routes */}
@@ -42,6 +45,16 @@ function App() {
           element={
             <ProtectedRoute allowedRole="admin">
               <AdminDashboard />
+            </ProtectedRoute>
+          } 
+        />
+
+        {/* Admin Notifications (Admin Only) */}
+        <Route 
+          path="/dashboard/admin/notifications" 
+          element={
+            <ProtectedRoute allowedRole="admin">
+              <AdminNotifications />
             </ProtectedRoute>
           } 
         />
@@ -120,7 +133,8 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
-    </AlertProvider>
+      </AlertProvider>
+    </ThemeProvider>
   );
 }
 

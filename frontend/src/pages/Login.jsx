@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../api/axiosConfig';
 import { 
   KeyRound, Mail, UserSquare, ShieldAlert, Eye, EyeOff, Lock, CheckCircle2, 
-  Loader2, BookOpen
+  Loader2, BookOpen, Shield, GraduationCap
 } from 'lucide-react';
+import ThemeToggle from '../components/ThemeToggle';
 
 export default function Login() {
   const { role } = useParams(); // 'admin', 'teacher', 'student'
@@ -62,28 +63,28 @@ export default function Login() {
   const getRoleVisual = () => {
     if (role === 'admin') {
       return {
-        gif: '/admin-character.gif',
-        alt: 'Admin Cybersecurity & System Monitoring',
+        icon: Shield,
         badge: 'Administrator',
         badgeColor: 'bg-red-50 text-red-600 border-red-200',
-        subtitle: 'System Control & Threat Defense'
+        subtitle: 'System Control & Threat Defense',
+        points: ['Manage teachers, students & exams', 'Live proctoring & security alerts', 'Real-time system notifications']
       };
     }
     if (role === 'teacher') {
       return {
-        gif: '/teacher-character.gif',
-        alt: 'Teacher Classroom & Evaluation',
+        icon: GraduationCap,
         badge: 'Teacher / Examiner',
         badgeColor: 'bg-blue-50 text-blue-600 border-blue-200',
-        subtitle: 'Curriculum & Question Evaluation'
+        subtitle: 'Curriculum & Question Evaluation',
+        points: ['Create & schedule live exams', 'Monitor active proctoring feeds', 'Review results & host events']
       };
     }
     return {
-      gif: '/student-character.gif',
-      alt: 'Student Examination Workspace',
+      icon: UserSquare,
       badge: 'Student / Candidate',
       badgeColor: 'bg-emerald-50 text-emerald-600 border-emerald-200',
-      subtitle: 'Smart & Secure Examination'
+      subtitle: 'Smart & Secure Examination',
+      points: ['Join live proctored exams', 'Track subject insights & scores', 'Register for upcoming events']
     };
   };
 
@@ -99,8 +100,8 @@ export default function Login() {
     setLoading(true);
     setError('');
 
-    let endpoint = '';
-    let payload = {};
+    let endpoint;
+    let payload;
 
     if (role === 'admin') {
       endpoint = '/auth/login/admin';
@@ -220,52 +221,35 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 sm:p-6 lg:p-8">
-      {/* Centered Split Card */}
-      <div className="bg-white rounded-3xl shadow-xl shadow-gray-200/60 max-w-4xl w-full border border-gray-100 flex flex-col md:flex-row overflow-hidden relative">
-        
-        {/* LEFT COLUMN: Role-specific Animated Workspace & Branding */}
-        <div className="md:w-5/12 bg-gradient-to-b from-slate-50 via-gray-50 to-orange-50/20 p-8 sm:p-10 flex flex-col items-center justify-center text-center border-b md:border-b-0 md:border-r border-gray-100 shrink-0">
-          {/* Top Text / Branding */}
-          <div className="mb-2.5 flex items-center justify-center">
-            <span className={`text-[10px] uppercase tracking-wider font-extrabold px-2.5 py-0.5 rounded-full border ${roleVisual.badgeColor}`}>
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-950 flex items-center justify-center p-4 sm:p-6 lg:p-8 relative transition-colors duration-200">
+      <div className="fixed top-4 right-4 z-50">
+        <ThemeToggle />
+      </div>
+
+      {/* Centered 3D Form Card */}
+      <div className="card-3d max-w-md w-full overflow-hidden relative">
+        <div className="p-7 sm:p-9 flex flex-col justify-center">
+          {/* Compact Brand Header */}
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-2.5 font-quantico font-bold text-xl text-gray-900 dark:text-white tracking-tight">
+              <div className="w-8 h-8 rounded-xl bg-[#FF6347] shadow-[0_3px_0_0_#c3361d] text-white flex items-center justify-center">
+                <BookOpen size={15} />
+              </div>
+              <span>SExam<span className="text-[#FF6347]">.AI</span></span>
+            </div>
+            <span className={`font-fredoka text-[11px] uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full border ${roleVisual.badgeColor}`}>
               {roleVisual.badge}
             </span>
           </div>
-
-          <div className="flex items-center gap-2 font-black text-2xl text-gray-900 tracking-tight">
-            <div className="w-8 h-8 rounded-lg bg-gray-900 text-white flex items-center justify-center shadow-sm">
-              <BookOpen size={16} />
-            </div>
-            <span>SExam<span className="text-tomato-500">.AI</span></span>
-          </div>
-
-          <p className="text-xs text-gray-500 mt-1 mb-6 font-medium">
-            {roleVisual.subtitle}
-          </p>
-
-          {/* Bottom Image / GIF */}
-          <div className="w-full max-w-[280px] overflow-hidden rounded-2xl shadow-sm border border-gray-200/70 bg-white p-2">
-            <img 
-              key={role}
-              src={roleVisual.gif} 
-              alt={roleVisual.alt} 
-              className="w-full h-44 sm:h-48 object-contain rounded-xl select-none transition-all duration-300"
-            />
-          </div>
-        </div>
-
-        {/* RIGHT COLUMN: Clean Login Form */}
-        <div className="flex-1 p-8 sm:p-10 flex flex-col justify-center">
           {/* Role Tabs Switcher */}
-          <div className="flex bg-gray-100 p-1 rounded-xl mb-6 border border-gray-200/80">
+          <div className="flex bg-gray-100 dark:bg-gray-900/80 p-1.5 rounded-2xl mb-6 border border-gray-200/80 dark:border-gray-700/80 gap-1">
             <button 
               type="button"
               onClick={() => navigate('/login/admin')}
-              className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
+              className={`flex-1 py-2 text-xs font-fredoka font-semibold rounded-xl transition-all ${
                 role === 'admin' 
-                  ? 'bg-white text-gray-900 shadow-sm' 
-                  : 'text-gray-500 hover:text-gray-900'
+                  ? 'bg-[#FF6347] text-white shadow-[0_3px_0_0_#c3361d]' 
+                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
               Admin
@@ -273,10 +257,10 @@ export default function Login() {
             <button 
               type="button"
               onClick={() => navigate('/login/teacher')}
-              className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
+              className={`flex-1 py-2 text-xs font-fredoka font-semibold rounded-xl transition-all ${
                 role === 'teacher' 
-                  ? 'bg-white text-gray-900 shadow-sm' 
-                  : 'text-gray-500 hover:text-gray-900'
+                  ? 'bg-[#FF6347] text-white shadow-[0_3px_0_0_#c3361d]' 
+                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
               Teacher
@@ -284,10 +268,10 @@ export default function Login() {
             <button 
               type="button"
               onClick={() => navigate('/login/student')}
-              className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
+              className={`flex-1 py-2 text-xs font-fredoka font-semibold rounded-xl transition-all ${
                 role === 'student' 
-                  ? 'bg-white text-gray-900 shadow-sm' 
-                  : 'text-gray-500 hover:text-gray-900'
+                  ? 'bg-[#FF6347] text-white shadow-[0_3px_0_0_#c3361d]' 
+                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
               Student
@@ -296,10 +280,10 @@ export default function Login() {
 
           {/* Form Header */}
           <div className="mb-5">
-            <h1 className="text-2xl font-black text-gray-900 tracking-tight">
+            <h1 className="font-quantico text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
               {getRoleTitle()}
             </h1>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
               Enter your credentials to continue to the portal.
             </p>
           </div>
@@ -403,7 +387,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 mt-2 text-sm font-bold text-white bg-gray-900 hover:bg-gray-800 active:scale-[0.99] rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-75 cursor-pointer"
+                className="tomato-btn w-full py-3 mt-2 text-sm cursor-pointer"
               >
                 {loading && <Loader2 className="animate-spin shrink-0" size={17} />}
                 <span>{loading ? 'Signing In...' : 'Sign In'}</span>
@@ -512,18 +496,25 @@ export default function Login() {
             </form>
           )}
 
-          {/* Registration Link Footer */}
-          {!resetMode && role !== 'admin' && (
+          {/* Footer */}
+          {!resetMode && (
             <div className="text-center pt-3 border-t border-gray-100 mt-4">
-              <p className="text-xs text-gray-500">
-                Don't have an account?{' '}
-                <Link 
-                  to={`/register/${role}`} 
-                  className="font-bold text-tomato-500 hover:text-tomato-700 hover:underline transition-colors"
-                >
-                  Register
-                </Link>
-              </p>
+              {role !== 'admin' ? (
+                <p className="text-xs text-gray-500">
+                  Don't have an account?{' '}
+                  <Link 
+                    to={`/register/${role}`} 
+                    className="font-bold text-tomato-500 hover:text-tomato-700 hover:underline transition-colors"
+                  >
+                    Register
+                  </Link>
+                </p>
+              ) : (
+                <p className="text-xs text-gray-500">
+                  Authorized personnel only.{' '}
+                  <span className="font-bold text-[#FF6347]">Admin Portal</span>
+                </p>
+              )}
             </div>
           )}
 

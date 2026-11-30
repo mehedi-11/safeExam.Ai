@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import WelcomeHeader from "../components/WelcomeHeader";
 import TopMenu from "../components/TopMenu";
+import ThemeToggle from "../components/ThemeToggle";
+import { formatDate, formatTime, formatDateTime, toInputDate } from "../utils/dateTime";
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import api from '../api/axiosConfig';
 import StudentEvents from './StudentEvents';
@@ -8,8 +10,8 @@ import SubjectInsights from './SubjectInsights';
 import {
   Calendar, BookOpen, KeyRound, CheckCircle2, ShieldAlert,
   Hourglass, Play, RefreshCw, GraduationCap, Clock,
-  Menu, LogOut, Eye, EyeOff, LayoutGrid, List, LayoutDashboard, FileText, Settings, X, Edit, User, Search,
-  BarChart3, Sparkles, ArrowRight, RotateCcw
+  Menu, Eye, EyeOff, LayoutGrid, List, LayoutDashboard, FileText, Settings, X, Edit, User, Search,
+  BarChart3, Sparkles, ArrowRight, RotateCcw, ChevronsLeft, ChevronsRight
 } from 'lucide-react';
 import Loader from '../components/Loader';
 
@@ -21,6 +23,7 @@ export default function StudentDashboard({ defaultTab }) {
   const tabFromUrl = searchParams.get('tab');
   const [activeTab, setActiveTab] = useState(defaultTab || tabFromUrl || 'dashboard');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
 
   useEffect(() => {
     if (tabFromUrl && tabFromUrl !== activeTab) {
@@ -234,96 +237,88 @@ export default function StudentDashboard({ defaultTab }) {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-950 flex flex-col lg:flex-row lg:gap-5 lg:p-4 transition-colors duration-200">
       {loading && <Loader />}
 
       {/* Mobile Header */}
-      <div className="lg:hidden flex items-center justify-between bg-white border-b border-gray-200 p-4 sticky top-0 z-[60] shadow-sm">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center text-white font-extrabold text-sm">
+      <div className="lg:hidden flex items-center justify-between bg-white dark:bg-gray-800/95 border-b border-gray-200 dark:border-gray-700 p-4 sticky top-0 z-[60] shadow-3d-light dark:shadow-3d-dark">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-[#FF6347] shadow-[0_3px_0_0_#c3361d] flex items-center justify-center text-white font-quantico font-bold text-sm">
             <BookOpen size={16} />
           </div>
-          <span className="font-extrabold text-md text-gray-900">SExam<span className="text-tomato-400">.AI</span></span>
+          <span className="font-quantico font-bold text-md text-gray-900 dark:text-white">SExam<span className="text-[#FF6347]">.AI</span></span>
         </div>
-        <button
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="p-2 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors"
-        >
-          <Menu size={20} />
-        </button>
+        <div className="flex items-center gap-2.5">
+          <ThemeToggle />
+          <button
+            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+            className="tomato-btn-outline !p-2"
+          >
+            <Menu size={20} />
+          </button>
+        </div>
       </div>
 
       {/* Sidebar Navigation */}
-      <div className={`fixed inset-y-0 left-0 bg-white border-r border-gray-200 w-64 z-[70] transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static flex flex-col justify-between shrink-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+      <div className={`fixed inset-y-0 left-0 card-3d lg:rounded-2xl rounded-none w-[220px] ${isCollapsed ? 'lg:w-20' : 'lg:w-[220px]'} z-[70] transform transition-all duration-300 ease-in-out lg:translate-x-0 lg:sticky lg:top-4 lg:h-[calc(100vh-2rem)] flex flex-col shrink-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}>
-        {/* Logo and Menu Links */}
-        <div>
-          {/* Brand Logo Header */}
-          <div className="p-6 border-b border-gray-200 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-white shadow-sm">
-                <BookOpen className="w-6 h-6" />
+        {/* Brand Logo Header */}
+        <div className="p-3.5 border-b border-gray-200/80 dark:border-gray-700/80">
+          <div className={`p-2.5 rounded-2xl bg-gradient-to-br from-[#FF6347]/15 via-[#FF6347]/5 to-transparent dark:from-[#FF6347]/25 dark:via-[#FF6347]/10 dark:to-gray-800/40 border border-[#FF6347]/25 flex items-center ${isCollapsed ? 'lg:justify-center' : 'justify-between'}`}>
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-[#FF6347] shadow-[0_4px_0_0_#c3361d] flex items-center justify-center text-white shrink-0">
+                <BookOpen className="w-5 h-5" />
               </div>
-              <div>
-                <span className="font-extrabold text-lg tracking-tight text-gray-900">
-                  SExam<span className="text-tomato-400">.AI</span>
+              <div className={isCollapsed ? 'lg:hidden' : ''}>
+                <span className="font-quantico font-bold text-base tracking-tight text-gray-900 dark:text-white">
+                  SExam<span className="text-[#FF6347]">.AI</span>
                 </span>
-                <span className="text-[10px] text-gray-500 block font-semibold tracking-widest uppercase">Student Portal</span>
+                <span className="font-playwrite text-[10px] text-[#FF6347] block">student portal</span>
               </div>
             </div>
             <button
               onClick={() => setIsSidebarOpen(false)}
-              className="lg:hidden p-1.5 text-gray-500 hover:text-white hover:bg-gray-100 rounded-lg transition-colors"
+              className="lg:hidden tomato-btn-outline !p-1.5"
             >
-              <X size={20} />
+              <X size={18} />
             </button>
-          </div>
-
-          {/* Navigation Links */}
-          <div className="p-4 space-y-1.5">
-            {[
-              { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-              { id: 'exams', label: 'My Exams', icon: FileText },
-              { id: 'insights', label: 'Subject Insights', icon: BarChart3 },
-              { id: 'events', label: 'Events', icon: Calendar },
-              { id: 'results', label: 'My Results', icon: CheckCircle2 },
-              { id: 'profile', label: 'Student Profile', icon: Settings }
-            ].map(tab => (
-              <button
-                key={tab.id}
-                onClick={() => switchTab(tab.id)}
-                className={`w-full flex items-center gap-3 px-4 py-3 font-semibold text-sm rounded-xl transition-all ${activeTab === tab.id
-                    ? 'bg-gray-900 text-white shadow-sm animate-fade-in'
-                    : 'text-gray-500 hover:text-gray-900 hover:bg-gray-200'
-                  }`}
-              >
-                <tab.icon size={18} />
-                <span>{tab.label}</span>
-              </button>
-            ))}
           </div>
         </div>
 
-        {/* Sidebar Footer */}
-        <div className="p-4 border-t border-gray-200 space-y-4">
-          <div className="flex items-center gap-3 px-2">
-            <div className="w-10 h-10 rounded-full bg-tomato-100 text-tomato-400 flex items-center justify-center border border-tomato-200 font-extrabold">
-              {profile.name ? profile.name.charAt(0).toUpperCase() : 'S'}
-            </div>
-            <div className="min-w-0">
-              <span className="font-bold text-xs text-gray-900 block truncate">{profile.name || 'Student'}</span>
-              <span className="text-[10px] text-gray-500 font-semibold block truncate">ID: {profile.id}</span>
-            </div>
-          </div>
+        {/* Navigation Links */}
+        <div className="p-3.5 space-y-2 flex-1 overflow-y-auto">
+          {[
+            { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+            { id: 'exams', label: 'My Exams', icon: FileText },
+            { id: 'insights', label: 'Subject Insights', icon: BarChart3 },
+            { id: 'events', label: 'Events', icon: Calendar },
+            { id: 'results', label: 'My Results', icon: CheckCircle2 },
+            { id: 'profile', label: 'Student Profile', icon: Settings }
+          ].map(tab => (
+            <button
+              key={tab.id}
+              title={tab.label}
+              onClick={() => switchTab(tab.id)}
+              className={`w-full flex items-center ${isCollapsed ? 'lg:justify-center lg:px-0' : 'gap-3 px-4'} py-3 font-josefin font-semibold text-sm rounded-xl transition-all ${activeTab === tab.id
+                ? 'bg-[#FF6347] text-white shadow-[0_4px_0_0_#c3361d] animate-fade-in'
+                : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700/60'
+                }`}
+            >
+              <tab.icon size={18} className="shrink-0" />
+              <span className={isCollapsed ? 'lg:hidden' : ''}>{tab.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="hidden lg:block p-3.5 border-t border-gray-200/80 dark:border-gray-700/80">
           <button
-            onClick={() => {
-              localStorage.clear();
-              navigate('/');
-            }}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-gray-200 hover:border-gray-800 hover:bg-tomato-50/10 hover:text-tomato-400 rounded-xl text-xs font-bold text-gray-500 transition-all active:scale-95"
+            type="button"
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className={`w-full tomato-btn-outline !py-2 text-xs ${isCollapsed ? '!px-0 justify-center' : ''}`}
           >
-            <LogOut size={14} />
-            <span>Sign Out</span>
+            {isCollapsed ? <ChevronsRight size={16} /> : <ChevronsLeft size={16} />}
+            <span className={isCollapsed ? 'hidden' : ''}>Collapse</span>
           </button>
         </div>
       </div>
@@ -337,8 +332,11 @@ export default function StudentDashboard({ defaultTab }) {
       )}
 
       {/* Main Content Area */}
-      <div className="flex-grow flex-1 min-w-0 p-3 pb-16 md:p-4 md:pb-4 max-h-screen overflow-y-auto">
-        <TopMenu pageName={activeTab === 'insights' ? 'Subject Insights & Performance' : activeTab} />
+      <div className="flex-grow flex-1 min-w-0 p-3 pb-16 md:px-4 md:pb-4 lg:p-0">
+        <TopMenu
+          pageName={activeTab === 'insights' ? 'Subject Insights & Performance' : activeTab}
+          onSelectTab={switchTab}
+        />
         {activeTab === "dashboard" && <WelcomeHeader userName={user?.name || user?.username} />}
         {/* Header Summary Removed */}
 
@@ -548,7 +546,7 @@ export default function StudentDashboard({ defaultTab }) {
                                   {exam.attempts || 1} {exam.attempts === 1 ? 'Attempt' : 'Attempts'}
                                 </span>
                               </div>
-                              <p className="text-[11px] text-gray-500 mt-0.5">{new Date(exam.finished_at).toLocaleDateString()}</p>
+                              <p className="text-[11px] text-gray-500 mt-0.5">{formatDate(exam.finished_at)}</p>
                             </div>
                             <div className="shrink-0 bg-tomato-50 text-tomato-700 font-black text-sm px-3 py-1.5 rounded-lg border border-tomato-200 font-mono">
                               {formatScore(exam.score, exam.total_marks)}
@@ -587,7 +585,7 @@ export default function StudentDashboard({ defaultTab }) {
                               <div className="min-w-0">
                                 <h5 className="font-bold text-gray-900 text-sm truncate">{exam.title}</h5>
                                 <div className="flex items-center gap-3 mt-1 text-[11px] text-gray-500 font-medium">
-                                  <span className="flex items-center gap-1"><Clock size={12} /> {new Date(exam.exam_date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                  <span className="flex items-center gap-1"><Clock size={12} /> {formatTime(exam.exam_date)}</span>
                                   <span className="flex items-center gap-1"><Hourglass size={12} /> {exam.duration_minutes} Mins</span>
                                 </div>
                               </div>
@@ -705,8 +703,8 @@ export default function StudentDashboard({ defaultTab }) {
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <h4 className="text-gray-900">{exam.title}</h4>
                                   <span className={`px-2 py-0.5 rounded text-[10px] font-medium border inline-flex items-center gap-1 ${(exam.attempts || 0) > 0
-                                      ? 'bg-blue-50 text-blue-700 border-blue-200'
-                                      : 'bg-gray-50 text-gray-500 border-gray-200'
+                                    ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                    : 'bg-gray-50 text-gray-500 border-gray-200'
                                     }`}>
                                     <RotateCcw size={10} className="shrink-0" />
                                     <span>
@@ -727,7 +725,7 @@ export default function StudentDashboard({ defaultTab }) {
                               </td>
                               <td className="px-6 py-4">
                                 <div className="space-y-1 text-xs text-gray-500">
-                                  <p className="flex items-center gap-1.5"><Calendar size={13} /> {new Date(exam.exam_date).toLocaleString()}</p>
+                                  <p className="flex items-center gap-1.5"><Calendar size={13} /> {formatDateTime(exam.exam_date)}</p>
                                   <p className="flex items-center gap-1.5"><Hourglass size={13} /> {exam.duration_minutes} Mins</p>
                                 </div>
                               </td>
@@ -772,8 +770,8 @@ export default function StudentDashboard({ defaultTab }) {
                           <div>
                             <div className="flex justify-between items-center mb-3 gap-2">
                               <span className={`px-2.5 py-0.5 rounded text-[10px] font-medium border inline-flex items-center gap-1.5 ${(exam.attempts || 0) > 0
-                                  ? 'bg-blue-50 text-blue-700 border-blue-200'
-                                  : 'bg-gray-50 text-gray-500 border-gray-200'
+                                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                : 'bg-gray-50 text-gray-500 border-gray-200'
                                 }`}>
                                 <RotateCcw size={11} className="shrink-0" />
                                 <span>
@@ -813,7 +811,7 @@ export default function StudentDashboard({ defaultTab }) {
                             </div>
 
                             <div className="space-y-1.5 text-[11px] text-gray-500 border-t border-gray-100 pt-3">
-                              <p className="flex items-center gap-1.5"><Calendar size={13} /> {new Date(exam.exam_date).toLocaleString()}</p>
+                              <p className="flex items-center gap-1.5"><Calendar size={13} /> {formatDateTime(exam.exam_date)}</p>
                               <p className="flex items-center gap-1.5"><Hourglass size={13} /> {exam.duration_minutes} Mins Limit</p>
                             </div>
                           </div>
@@ -1073,8 +1071,8 @@ export default function StudentDashboard({ defaultTab }) {
                       </button>
                     </div>
                   </div>
-                  <button 
-                    type="submit" 
+                  <button
+                    type="submit"
                     disabled={passwordSubmitting}
                     className="tomato-btn w-full py-2.5 mt-4 text-sm flex items-center justify-center gap-2"
                   >
@@ -1256,23 +1254,23 @@ export default function StudentDashboard({ defaultTab }) {
         const tabWidth = 100 / mobileTabs.length;
 
         return (
-          <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50 flex items-center justify-between pb-safe shadow-[0_-8px_16px_-4px_rgba(0,0,0,0.05)]">
+          <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-gray-800/95 backdrop-blur-md border-t border-gray-200/90 dark:border-gray-700/80 z-50 flex items-center justify-between pb-safe shadow-[0_-8px_20px_-5px_rgba(15,23,42,0.1)] dark:shadow-[0_-8px_20px_-5px_rgba(0,0,0,0.45)]">
             {/* Animated Top Line */}
             <div
-              className="absolute top-0 h-1 bg-gray-900 rounded-b-full transition-all duration-300 ease-in-out shadow-sm"
+              className="absolute top-0 h-1 bg-[#FF6347] rounded-b-full transition-all duration-300 ease-in-out shadow-sm"
               style={{
-                width: '32px',
-                left: `calc(${(currentIndex * tabWidth)}% + ${tabWidth / 2}% - 16px)`
+                width: '28px',
+                left: `calc(${(currentIndex * tabWidth)}% + ${tabWidth / 2}% - 14px)`
               }}
             />
             {mobileTabs.map(tab => (
               <button
                 key={tab.id}
                 onClick={() => switchTab(tab.id)}
-                className={`relative flex flex-col items-center justify-center w-full py-2.5 transition-all duration-300 ${activeTab === tab.id ? 'text-tomato-400' : 'text-gray-500 hover:text-gray-500'}`}
+                className={`relative flex flex-col items-center justify-center w-full py-2.5 transition-all duration-200 ${activeTab === tab.id ? 'text-[#FF6347]' : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'}`}
               >
-                <tab.icon size={20} className={`mb-1 transition-transform duration-300 ${activeTab === tab.id ? 'scale-110 ' : ''}`} />
-                <span className={`text-[9px] font-bold truncate max-w-full transition-all duration-300 ${activeTab === tab.id ? 'opacity-100' : 'opacity-80 font-medium'}`}>{tab.label}</span>
+                <tab.icon size={19} className={`mb-1 transition-transform duration-200 ${activeTab === tab.id ? 'scale-110' : ''}`} />
+                <span className={`font-fredoka text-[9px] truncate max-w-full transition-all duration-200 ${activeTab === tab.id ? 'font-semibold opacity-100' : 'font-medium opacity-80'}`}>{tab.label}</span>
               </button>
             ))}
           </div>

@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import api from '../api/axiosConfig';
 import Modal from '../components/Modal';
+import { formatDateTime } from '../utils/dateTime';
 import { Skeleton, CardsSkeleton, TableSkeleton } from '../components/Loader';
 
 const StudentEvents = () => {
@@ -428,7 +429,7 @@ const StudentEvents = () => {
                             <div className="flex items-center gap-2 text-gray-500 text-[11px] mt-1 font-normal">
                               <span className="flex items-center gap-1">
                                 <Clock size={12} className="text-gray-400" />
-                                {new Date(event.event_date).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+                                {formatDateTime(event.event_date)}
                               </span>
                               {exam && (
                                 <span className="bg-gray-100 text-gray-600 px-2 py-0.5 rounded font-medium">

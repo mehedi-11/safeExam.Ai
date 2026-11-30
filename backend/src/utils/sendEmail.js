@@ -41,7 +41,9 @@ const sendOtpEmail = async (email, name, otp, purpose = 'Verification') => {
     console.log(`Purpose: ${purpose} | Code: ${otp}`);
     console.log(`==============================================\n`);
 
-    const isRegister = purpose.toLowerCase().includes('register');
+    const isRegister =
+      purpose.toLowerCase().includes('register') ||
+      purpose.toLowerCase().includes('registration');
     const templateName = isRegister ? 'registrationEmail' : 'passwordResetEmail';
     const subjectTitle = isRegister ? 'Account Registration Code' : 'Password Reset Code';
 

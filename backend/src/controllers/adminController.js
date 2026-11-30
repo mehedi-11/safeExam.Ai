@@ -7,6 +7,8 @@ const ExamQuestion = require('../models/ExamQuestion');
 const StudentAnswer = require('../models/StudentAnswer');
 const Event = require('../models/Event');
 const EventRegistration = require('../models/EventRegistration');
+const Notification = require('../models/Notification');
+const notifyAdmin = require('../utils/notifyAdmin');
 const StudentExam = require('../models/StudentExam');
 const ProctoringLog = require('../models/ProctoringLog');
 const bcrypt = require('bcryptjs');
@@ -522,3 +524,54 @@ exports.getStudentExamsDetails = async (req, res) => {
   }
 };
 
+
+// --- ADMIN NOTIFICATIONS ---
+exports.getNotifications = async (req, res) => {
+  try {
+    const notifications = await Notification.find().sort({ created_at: -1 }).limit(100);
+    return res.json(notifications);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: 'Server error fetching notifications' });
+  }
+};
+
+exports.markNotificationRead = async (req, res) => {
+  try {
+    await Notification.findByIdAndUpdate(req.params.id, { read: true });
+    return res.json({ message: 'Notification marked as read' });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: 'Server error updating notification' });
+  }
+};
+
+exports.markAllNotificationsRead = async (req, res) => {
+  try {
+    await Notification.updateMany({ read: false }, { read: true });
+    return res.json({ message: 'All notifications marked as read' });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: 'Server error updating notifications' });
+  }
+};
+
+exports.deleteNotification = async (req, res) => {
+  try {
+    await Notification.findByIdAndDelete(req.params.id);
+    return res.json({ message: 'Notification deleted' });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: 'Server error deleting notification' });
+  }
+};
+
+exports.clearReadNotifications = async (req, res) => {
+  try {
+    await Notification.deleteMany({ read: true });
+    return res.json({ message: 'Read notifications cleared' });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: 'Server error clearing notifications' });
+  }
+};

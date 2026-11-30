@@ -1,10 +1,16 @@
 import React, { useState, useEffect, useRef } from "react";
 import WelcomeHeader from "../components/WelcomeHeader";
 import TopMenu from "../components/TopMenu";
+import ThemeToggle from "../components/ThemeToggle";
+import AdminNotifications from "./AdminNotifications";
+import { formatDate, formatTime } from "../utils/dateTime";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axiosConfig";
 import { useAlert } from "../context/AlertContext";
 import {
+  Bell,
+  ChevronsLeft,
+  ChevronsRight,
   Users,
   UserCheck,
   Check,
@@ -13,7 +19,6 @@ import {
   Plus,
   UserMinus,
   Menu,
-  LogOut,
   Eye,
   EyeOff,
   LayoutDashboard,
@@ -22,12 +27,10 @@ import {
   Search,
   Activity,
   Download,
-  Upload,
   Settings,
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
-  MoreVertical,
   Calendar,
   Camera,
   Sparkles,
@@ -40,9 +43,6 @@ import {
   Lock,
 } from "lucide-react";
 import Modal from "../components/Modal";
-import Papa from "papaparse";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import EventsManager from "./EventsManager";
 import Loader from "../components/Loader";
 
@@ -53,6 +53,7 @@ export default function AdminDashboard() {
   const [proctoringSearchQuery, setProctoringSearchQuery] = useState("");
   const [activeUserTab, setActiveUserTab] = useState("teachers");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
 
 
   const [teachers, setTeachers] = useState([]);
@@ -461,59 +462,6 @@ export default function AdminDashboard() {
     }
   };
 
-  // --- New Features Logic ---
-  const handleBulkImport = (e, type) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    Papa.parse(file, {
-      header: true,
-      skipEmptyLines: true,
-      complete: async (results) => {
-        try {
-          setLoading(true);
-          const endpoint =
-            type === "student"
-              ? "/admin/students/bulk"
-              : "/admin/teachers/bulk";
-          const payloadKey = type === "student" ? "students" : "teachers";
-          await api.post(endpoint, { [payloadKey]: results.data });
-          triggerSuccess(
-            `${type === "student" ? "Students" : "Teachers"} imported successfully`,
-          );
-          fetchData();
-        } catch (err) {
-          setError(
-            `Error importing ${type}s: ` +
-            (err.response?.data?.message || err.message),
-          );
-        } finally {
-          setLoading(false);
-          e.target.value = null; // reset input
-        }
-      },
-    });
-  };
-
-  const exportToCSV = (data, filename) => {
-    const csv = Papa.unparse(data);
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = filename + ".csv";
-    link.click();
-  };
-
-  const exportToPDF = (data, headers, filename) => {
-    const doc = new jsPDF();
-    const tableData = data.map((obj) => headers.map((h) => obj[h.key]));
-    autoTable(doc, {
-      head: [headers.map((h) => h.label)],
-      body: tableData,
-    });
-    doc.save(filename + ".pdf");
-  };
-
   const downloadProctoringData = async (examId, type) => {
     try {
       if (type === 'logs') {
@@ -554,22 +502,23 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-950 flex flex-col lg:flex-row lg:gap-5 lg:p-4 transition-colors duration-200">
       {loading && <Loader />}
       {/* Mobile Header */}
-      <div className="lg:hidden flex items-center justify-between bg-white border-b border-gray-200 p-4 sticky top-0 z-40 shadow-sm">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center text-white font-extrabold text-sm">
+      <div className="lg:hidden flex items-center justify-between bg-white dark:bg-gray-800/95 border-b border-gray-200 dark:border-gray-700 p-4 sticky top-0 z-40 shadow-3d-light dark:shadow-3d-dark">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-[#FF6347] shadow-[0_3px_0_0_#c3361d] flex items-center justify-center text-white font-quantico font-bold text-sm">
             <LayoutDashboard size={16} />
           </div>
-          <span className="font-extrabold text-md text-black">
-            SExam<span className="text-tomato-400">.AI</span>
+          <span className="font-quantico font-bold text-md text-gray-900 dark:text-white">
+            SExam<span className="text-[#FF6347]">.AI</span>
           </span>
         </div>
-                <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          <ThemeToggle />
           <button
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="p-2 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors"
+            className="tomato-btn-outline !p-2"
           >
             <Menu size={20} />
           </button>
@@ -578,89 +527,77 @@ export default function AdminDashboard() {
 
       {/* Sidebar Navigation */}
       <div
-        className={`fixed inset-y-0 left-0 bg-white border-r border-gray-200 w-64 z-40 transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static flex flex-col justify-between shrink-0 ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 card-3d lg:rounded-2xl rounded-none w-[220px] ${isCollapsed ? "lg:w-20" : "lg:w-[220px]"} z-40 transform transition-all duration-300 ease-in-out lg:translate-x-0 lg:sticky lg:top-4 lg:h-[calc(100vh-2rem)] flex flex-col shrink-0 ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"
           }`}
       >
-        <div>
-          <div className="p-6 border-b border-gray-200 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-white shadow-sm">
-                <LayoutDashboard className="w-6 h-6" />
+        <div className="p-3.5 border-b border-gray-200/80 dark:border-gray-700/80">
+          <div className={`p-2.5 rounded-2xl bg-gradient-to-br from-[#FF6347]/15 via-[#FF6347]/5 to-transparent dark:from-[#FF6347]/25 dark:via-[#FF6347]/10 dark:to-gray-800/40 border border-[#FF6347]/25 flex items-center ${isCollapsed ? "lg:justify-center" : "justify-between"}`}>
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-[#FF6347] shadow-[0_4px_0_0_#c3361d] flex items-center justify-center text-white shrink-0">
+                <LayoutDashboard className="w-5 h-5" />
               </div>
-              <div>
-                <span className="font-extrabold text-lg tracking-tight text-gray-900">
-                  SExam<span className="text-tomato-400">.AI</span>
+              <div className={isCollapsed ? "lg:hidden" : ""}>
+                <span className="font-quantico font-bold text-base tracking-tight text-gray-900 dark:text-white">
+                  SExam<span className="text-[#FF6347]">.AI</span>
                 </span>
-                <span className="text-[10px] text-gray-500 block font-semibold tracking-widest uppercase">
-                  Admin Portal
+                <span className="font-playwrite text-[10px] text-[#FF6347] block">
+                  admin portal
                 </span>
               </div>
             </div>
             <button
               onClick={() => setIsSidebarOpen(false)}
-              className="lg:hidden p-1.5 text-gray-500 hover:text-white hover:bg-gray-100 rounded-lg transition-colors"
+              className="lg:hidden tomato-btn-outline !p-1.5"
             >
-              <X size={20} />
+              <X size={18} />
             </button>
-          </div>
-
-          <div className="p-4 space-y-1.5">
-            {[
-              { id: "overview", label: "Dashboard", icon: LayoutDashboard },
-              { id: "users", label: "Manage Users", icon: Users },
-              { id: "exams", label: "All Exams", icon: FileText },
-              { id: "proctoring", label: "Proctoring", icon: Camera },
-              { id: "events", label: "Events", icon: Calendar },
-              { id: "settings", label: "Admin Profile", icon: Settings },
-            ].map((tab) => {
-
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => {
-                    setActiveTab(tab.id);
-                    setError("");
-                    setIsSidebarOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between px-4 py-3 font-semibold text-sm rounded-xl transition-all ${activeTab === tab.id
-                    ? "bg-gray-900 text-white shadow-sm animate-fade-in"
-                    : "text-gray-500 hover:text-gray-900 hover:bg-gray-200"
-                    }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <tab.icon size={18} />
-                    <span>{tab.label}</span>
-                  </div>
-
-                </button>
-              );
-            })}
           </div>
         </div>
 
-        <div className="p-4 border-t border-gray-200 space-y-4">
-          <div className="flex items-center gap-3 px-2">
-            <div className="w-10 h-10 rounded-full bg-tomato-100 text-tomato-400 flex items-center justify-center border border-tomato-200 font-extrabold">
-              {profile.name ? profile.name.charAt(0).toUpperCase() : "A"}
-            </div>
-            <div className="min-w-0">
-              <span className="font-bold text-xs text-gray-900 block truncate">
-                {profile.name || "System Admin"}
-              </span>
-              <span className="text-[10px] text-gray-500 font-semibold block truncate">
-                {profile.email}
-              </span>
-            </div>
-          </div>
+        <div className="p-3.5 space-y-2 flex-1 overflow-y-auto">
+          {[
+            { id: "overview", label: "Dashboard", icon: LayoutDashboard },
+            { id: "users", label: "Manage Users", icon: Users },
+            { id: "exams", label: "All Exams", icon: FileText },
+            { id: "proctoring", label: "Proctoring", icon: Camera },
+            { id: "events", label: "Events", icon: Calendar },
+            { id: "notifications", label: "Notifications", icon: Bell },
+            { id: "settings", label: "Admin Profile", icon: Settings },
+          ].map((tab) => {
+
+            return (
+              <button
+                key={tab.id}
+                title={tab.label}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  setError("");
+                  setIsSidebarOpen(false);
+                }}
+                className={`w-full flex items-center ${isCollapsed ? "lg:justify-center lg:px-0" : "justify-between px-4"} py-3 font-josefin font-semibold text-sm rounded-xl transition-all ${activeTab === tab.id
+                  ? "bg-[#FF6347] text-white shadow-[0_4px_0_0_#c3361d] animate-fade-in"
+                  : "text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700/60"
+                  }`}
+              >
+                <div className="flex items-center gap-3">
+                  <tab.icon size={18} className="shrink-0" />
+                  <span className={isCollapsed ? "lg:hidden" : ""}>{tab.label}</span>
+                </div>
+
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="hidden lg:block p-3.5 border-t border-gray-200/80 dark:border-gray-700/80">
           <button
-            onClick={() => {
-              localStorage.clear();
-              navigate("/");
-            }}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-gray-200 hover:border-gray-800 hover:bg-tomato-50/10 hover:text-tomato-400 rounded-xl text-xs font-bold text-gray-500 transition-all active:scale-95"
+            type="button"
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className={`w-full tomato-btn-outline !py-2 text-xs ${isCollapsed ? "!px-0 justify-center" : ""}`}
           >
-            <LogOut size={14} />
-            <span>Sign Out</span>
+            {isCollapsed ? <ChevronsRight size={16} /> : <ChevronsLeft size={16} />}
+            <span className={isCollapsed ? "hidden" : ""}>Collapse</span>
           </button>
         </div>
       </div>
@@ -673,9 +610,14 @@ export default function AdminDashboard() {
       )}
 
       {/* Main Content Area */}
-      <div className="flex-grow flex-1 min-w-0 p-3 pb-16 md:p-4 md:pb-4 max-h-screen overflow-y-auto">
+      <div className="flex-grow flex-1 min-w-0 p-3 pb-16 md:px-4 md:pb-4 lg:p-0">
         <TopMenu
-          pageName={activeTab} />
+          pageName={activeTab}
+          onSelectTab={(tab) => {
+            setActiveTab(tab);
+            setError("");
+          }}
+        />
         {activeTab === "overview" && <WelcomeHeader />}
         {/* Header Summary Removed */}
 
@@ -700,6 +642,11 @@ export default function AdminDashboard() {
             <div className="animate-fade-in">
               <EventsManager isAdmin={true} />
             </div>
+          )}
+
+          {/* TAB: NOTIFICATIONS */}
+          {activeTab === "notifications" && (
+            <AdminNotifications embedded={true} />
           )}
 
           {/* TAB: OVERVIEW */}
@@ -850,69 +797,6 @@ export default function AdminDashboard() {
           {/* TAB: USERS */}
           {activeTab === "users" && (
             <div className="animate-fade-in space-y-6">
-              {/* Users Lightweight Stats Banner */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-2">
-                <div className="bg-gradient-to-br from-white to-gray-50 border border-gray-200/80 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Total Teachers</p>
-                      <h4 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5">{teachers.length}</h4>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-tomato-50 text-tomato-500 flex items-center justify-center border border-tomato-100">
-                      <UserCheck size={20} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-gray-500 mt-2 font-medium">
-                    {teachers.filter(t => t.status === "active" || t.status === "approved").length} active &bull; {teachers.filter(t => t.status === "pending").length} pending
-                  </p>
-                </div>
-
-                <div className="bg-gradient-to-br from-white to-gray-50 border border-gray-200/80 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Total Students</p>
-                      <h4 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5">{students.length}</h4>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100">
-                      <Users size={20} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-indigo-600 mt-2 font-medium">
-                    Enrolled candidate accounts
-                  </p>
-                </div>
-
-                <div className="bg-gradient-to-br from-white to-amber-50/40 border border-amber-100 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">Pending Approvals</p>
-                      <h4 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5">{teachers.filter(t => t.status === "pending").length}</h4>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center border border-amber-200">
-                      <AlertCircle size={20} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-amber-700 mt-2 font-medium">
-                    Awaiting verification
-                  </p>
-                </div>
-
-                <div className="bg-gradient-to-br from-white to-gray-50 border border-gray-200/80 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">System Admins</p>
-                      <h4 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5">{admins.length}</h4>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-gray-900 text-white flex items-center justify-center">
-                      <Shield size={20} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-gray-500 mt-2 font-medium">
-                    Full security access
-                  </p>
-                </div>
-              </div>
-
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
                 <div className="flex gap-2 p-1 bg-gray-100 rounded-xl">
                   <button
@@ -969,45 +853,6 @@ export default function AdminDashboard() {
                         <Plus size={14} />{" "}
                         <span className="hidden sm:inline">Add Student</span>
                       </button>
-                      <div className="relative group">
-                        <button className="bg-gray-100 hover:bg-dark-600 p-2 rounded-lg text-gray-500 transition flex items-center justify-center border border-gray-200">
-                          <MoreVertical size={16} />
-                        </button>
-                        <div className="absolute right-0 top-full mt-1 w-44 bg-white border border-gray-200 rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 flex flex-col p-1.5 gap-1">
-                          <label className="cursor-pointer hover:bg-gray-200 text-gray-500 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2 transition w-full">
-                            <Upload size={13} /> <span>Bulk Import CSV</span>
-                            <input
-                              type="file"
-                              accept=".csv"
-                              className="hidden"
-                              onChange={(e) => handleBulkImport(e, "student")}
-                            />
-                          </label>
-                          <button
-                            onClick={() => exportToCSV(students, "Students")}
-                            className="hover:bg-gray-200 text-gray-500 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2 transition w-full text-left"
-                          >
-                            <Download size={13} /> <span>Export CSV</span>
-                          </button>
-                          <button
-                            onClick={() =>
-                              exportToPDF(
-                                students,
-                                [
-                                  { key: "id", label: "ID" },
-                                  { key: "name", label: "Name" },
-                                  { key: "email", label: "Email" },
-                                  { key: "status", label: "Status" },
-                                ],
-                                "Students"
-                              )
-                            }
-                            className="hover:bg-gray-200 text-gray-500 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2 transition w-full text-left"
-                          >
-                            <Download size={13} /> <span>Export PDF</span>
-                          </button>
-                        </div>
-                      </div>
                     </div>
                   </div>
 
@@ -1217,50 +1062,6 @@ export default function AdminDashboard() {
                         <Plus size={14} />{" "}
                         <span className="hidden sm:inline">Add Teacher</span>
                       </button>
-                      <div className="relative group">
-                        <button className="bg-gray-100 hover:bg-dark-600 p-2 rounded-lg text-gray-500 transition flex items-center justify-center border border-gray-200">
-                          <MoreVertical size={16} />
-                        </button>
-                        <div className="absolute right-0 top-full mt-1 w-44 bg-white border border-gray-200 rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10 flex flex-col p-1.5 gap-1">
-                          <label className="cursor-pointer hover:bg-gray-200 text-gray-500 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2 transition w-full">
-                            <Upload size={13} /> <span>Bulk Import CSV</span>
-                            <input
-                              type="file"
-                              accept=".csv"
-                              className="hidden"
-                              onChange={(e) => handleBulkImport(e, "teacher")}
-                            />
-                          </label>
-                          <button
-                            onClick={() =>
-                              exportToCSV(
-                                teachers.filter((t) => t.status !== "pending"),
-                                "Teachers"
-                              )
-                            }
-                            className="hover:bg-gray-200 text-gray-500 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2 transition w-full text-left"
-                          >
-                            <Download size={13} /> <span>Export CSV</span>
-                          </button>
-                          <button
-                            onClick={() =>
-                              exportToPDF(
-                                teachers.filter((t) => t.status !== "pending"),
-                                [
-                                  { key: "name", label: "Name" },
-                                  { key: "email", label: "Email" },
-                                  { key: "status", label: "Status" },
-                                  { key: "joining_date", label: "Joined Date" },
-                                ],
-                                "Teachers"
-                              )
-                            }
-                            className="hover:bg-gray-200 text-gray-500 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2 transition w-full text-left"
-                          >
-                            <Download size={13} /> <span>Export PDF</span>
-                          </button>
-                        </div>
-                      </div>
                     </div>
                   </div>
 
@@ -1408,9 +1209,7 @@ export default function AdminDashboard() {
                                   <div className="text-gray-500 text-[10px] uppercase tracking-wider mt-0.5">Created / Done</div>
                                 </td>
                                 <td className="p-4">
-                                  {new Date(
-                                    teacher.joining_date,
-                                  ).toLocaleDateString()}
+                                  {formatDate(teacher.joining_date)}
                                 </td>
                                 <td className="p-4 flex justify-center gap-2">
                                   <button
@@ -1458,66 +1257,6 @@ export default function AdminDashboard() {
           {/* TAB: PROCTORING */}
           {activeTab === "proctoring" && (
             <div className="space-y-6 animate-fade-in">
-              {/* Proctoring Lightweight Stats Banner */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-2">
-                <div className="bg-gradient-to-br from-white to-gray-50 border border-gray-200/80 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Total Exams</p>
-                      <h4 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5">{allExams.length}</h4>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-tomato-50 text-tomato-500 flex items-center justify-center border border-tomato-100">
-                      <FileText size={20} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-gray-500 mt-2 font-medium">Under proctoring system</p>
-                </div>
-
-                <div className="bg-gradient-to-br from-white to-emerald-50/40 border border-emerald-100 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Live Monitored</p>
-                      <h4 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5 flex items-center gap-1.5">
-                        {allExams.filter(e => e.is_live).length}
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                      </h4>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center border border-emerald-200">
-                      <Activity size={20} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-emerald-700 mt-2 font-medium">Real-time candidate feeds</p>
-                </div>
-
-                <div className="bg-gradient-to-br from-white to-red-50/40 border border-red-100 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-red-700 uppercase tracking-wider">Cheating Incidents</p>
-                      <h4 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5">
-                        {stats?.cheatingIncidents || 0}
-                      </h4>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center border border-red-200">
-                      <ShieldAlert size={20} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-red-700 mt-2 font-medium">Flagged by AI vision/audio</p>
-                </div>
-
-                <div className="bg-gradient-to-br from-white to-indigo-50/40 border border-indigo-100 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider">Proctor Engine</p>
-                      <h4 className="text-xl sm:text-2xl font-black text-emerald-600 mt-0.5">ONLINE</h4>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center border border-indigo-200">
-                      <ShieldCheck size={20} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-indigo-600 mt-2 font-medium">AI monitoring active</p>
-                </div>
-              </div>
-
               <div className="flex justify-between items-center flex-wrap gap-4">
                 <div className="flex items-center gap-6">
                   <h3 className="text-lg font-bold text-gray-900">
@@ -1598,8 +1337,8 @@ export default function AdminDashboard() {
                               <span className="text-gray-500">{exam.university_name}</span>
                             </td>
                             <td className="py-3 px-4 text-xs text-gray-500">
-                              <div>{examDate.toLocaleDateString()}</div>
-                              <div>{examDate.toLocaleTimeString()}</div>
+                              <div>{formatDate(exam.exam_date)}</div>
+                              <div>{formatTime(exam.exam_date)}</div>
                             </td>
                             <td className="py-3 px-4 text-center">
                               {isLive ? (
@@ -1755,64 +1494,6 @@ export default function AdminDashboard() {
           {/* TAB: ALL EXAMS */}
           {activeTab === "exams" && (
             <div className="space-y-6 animate-fade-in">
-              {/* All Exams Lightweight Stats Banner */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-2">
-                <div className="bg-gradient-to-br from-white to-gray-50 border border-gray-200/80 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Total Exams</p>
-                      <h4 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5">{allExams.length}</h4>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-tomato-50 text-tomato-500 flex items-center justify-center border border-tomato-100">
-                      <FileText size={20} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-gray-500 mt-2 font-medium">Across all departments</p>
-                </div>
-
-                <div className="bg-gradient-to-br from-white to-emerald-50/40 border border-emerald-100 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Active Live Exams</p>
-                      <h4 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5 flex items-center gap-1.5">
-                        {allExams.filter(e => e.is_live).length}
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                      </h4>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center border border-emerald-200">
-                      <Activity size={20} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-emerald-700 mt-2 font-medium">In-progress with proctoring</p>
-                </div>
-
-                <div className="bg-gradient-to-br from-white to-gray-50 border border-gray-200/80 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Offline Exams</p>
-                      <h4 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5">{allExams.filter(e => !e.is_live).length}</h4>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center border border-gray-200">
-                      <Clock size={20} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-gray-500 mt-2 font-medium">Draft or concluded tests</p>
-                </div>
-
-                <div className="bg-gradient-to-br from-white to-indigo-50/40 border border-indigo-100 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider">Faculty Authors</p>
-                      <h4 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5">{new Set(allExams.map(e => e.teacher_name).filter(Boolean)).size || teachers.length}</h4>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center border border-indigo-200">
-                      <UserCheck size={20} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-indigo-600 mt-2 font-medium">Course teachers creating tests</p>
-                </div>
-              </div>
-
               <div className="flex justify-between items-center">
                 <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
                   <FileText size={18} className="text-tomato-400" />
@@ -1935,7 +1616,7 @@ export default function AdminDashboard() {
                                 </td>
                                 <td className="px-6 py-4 text-gray-900 font-medium">{exam.title}</td>
                                 <td className="px-6 py-4 text-gray-600">{exam.teacher_name || "-"}</td>
-                                <td className="px-6 py-4 text-gray-500">{new Date(exam.exam_date).toLocaleDateString()}</td>
+                                <td className="px-6 py-4 text-gray-500">{formatDate(exam.exam_date)}</td>
                                 <td className="px-6 py-4 text-gray-500">{exam.duration_minutes} mins</td>
                                 <td className="px-6 py-4 text-center">
                                   <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${isLive ? "bg-emerald-100 text-emerald-700 border border-emerald-200" : "bg-gray-100 text-gray-500 border border-gray-200"}`}>
@@ -2381,7 +2062,7 @@ export default function AdminDashboard() {
                     .map((exam, idx) => (
                       <tr key={idx} className="hover:bg-white">
                         <td className="px-4 py-3 text-gray-900">{exam.title}</td>
-                        <td className="px-4 py-3 text-xs">{new Date(exam.finished_at).toLocaleDateString()}</td>
+                        <td className="px-4 py-3 text-xs">{formatDate(exam.finished_at)}</td>
                         <td className="px-4 py-3 text-right text-tomato-400">{exam.score}%</td>
                       </tr>
                     ))}
@@ -2401,8 +2082,9 @@ export default function AdminDashboard() {
           { id: 'overview', label: 'Home', icon: LayoutDashboard },
           { id: 'users', label: 'Users', icon: Users },
           { id: 'exams', label: 'Exams', icon: FileText },
-          { id: 'proctoring', label: 'Proctoring', icon: Camera },
+          { id: 'proctoring', label: 'Proctor', icon: Camera },
           { id: 'events', label: 'Events', icon: Calendar },
+          { id: 'notifications', label: 'Alerts', icon: Bell },
           { id: 'settings', label: 'Profile', icon: Settings }
         ];
         const activeIdx = mobileTabs.findIndex(t => t.id === activeTab);
@@ -2410,23 +2092,23 @@ export default function AdminDashboard() {
         const tabWidth = 100 / mobileTabs.length;
 
         return (
-          <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50 flex items-center justify-between pb-safe shadow-[0_-8px_16px_-4px_rgba(0,0,0,0.05)]">
+          <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-gray-800/95 backdrop-blur-md border-t border-gray-200/90 dark:border-gray-700/80 z-50 flex items-center justify-between pb-safe shadow-[0_-8px_20px_-5px_rgba(15,23,42,0.1)] dark:shadow-[0_-8px_20px_-5px_rgba(0,0,0,0.45)]">
             {/* Animated Top Line */}
             <div
-              className="absolute top-0 h-1 bg-gray-900 rounded-b-full transition-all duration-300 ease-in-out shadow-sm"
+              className="absolute top-0 h-1 bg-[#FF6347] rounded-b-full transition-all duration-300 ease-in-out shadow-sm"
               style={{
-                width: '32px',
-                left: `calc(${(currentIndex * tabWidth)}% + ${tabWidth / 2}% - 16px)`
+                width: '28px',
+                left: `calc(${(currentIndex * tabWidth)}% + ${tabWidth / 2}% - 14px)`
               }}
             />
             {mobileTabs.map(tab => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative flex flex-col items-center justify-center w-full py-2.5 transition-all duration-300 ${activeTab === tab.id ? 'text-tomato-400' : 'text-gray-500 hover:text-gray-500'}`}
+                className={`relative flex flex-col items-center justify-center w-full py-2.5 transition-all duration-200 ${activeTab === tab.id ? 'text-[#FF6347]' : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'}`}
               >
-                <tab.icon size={20} className={`mb-1 transition-transform duration-300 ${activeTab === tab.id ? 'scale-110 ' : ''}`} />
-                <span className={`text-[9px] font-bold truncate max-w-full transition-all duration-300 ${activeTab === tab.id ? 'opacity-100' : 'opacity-80 font-medium'}`}>{tab.label}</span>
+                <tab.icon size={19} className={`mb-1 transition-transform duration-200 ${activeTab === tab.id ? 'scale-110' : ''}`} />
+                <span className={`font-fredoka text-[9px] truncate max-w-full transition-all duration-200 ${activeTab === tab.id ? 'font-semibold opacity-100' : 'font-medium opacity-80'}`}>{tab.label}</span>
               </button>
             ))}
           </div>
