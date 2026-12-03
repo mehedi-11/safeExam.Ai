@@ -180,16 +180,6 @@ export default function Loader({ fullScreen = true, variant = "dashboard" }) {
           </div>
         </div>
       </div>
-
-      {/* Mobile Bottom Navigation Skeleton */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-2 flex justify-around items-center z-50">
-        {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="flex flex-col items-center gap-1 py-1">
-            <Skeleton className="w-6 h-6 rounded-md" />
-            <Skeleton className="h-2 w-10 rounded" />
-          </div>
-        ))}
-      </div>
     </div>
   );
 

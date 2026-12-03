@@ -299,9 +299,9 @@ export default function StudentDashboard({ defaultTab }) {
               key={tab.id}
               title={tab.label}
               onClick={() => switchTab(tab.id)}
-              className={`w-full flex items-center ${isCollapsed ? 'lg:justify-center lg:px-0' : 'gap-3 px-4'} py-3 font-josefin font-semibold text-sm rounded-xl transition-all ${activeTab === tab.id
-                ? 'bg-[#FF6347] text-white shadow-[0_4px_0_0_#c3361d] animate-fade-in'
-                : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700/60'
+              className={`w-full flex items-center ${isCollapsed ? 'lg:justify-center lg:px-0' : 'gap-3 px-4'} py-3 font-josefin font-semibold text-sm rounded-xl transition-all duration-150 select-none ${activeTab === tab.id
+                ? 'bg-[#FF6347] text-white shadow-[0_4px_0_0_#c3361d] active:translate-y-1 active:shadow-[0_1px_0_0_#c3361d] animate-fade-in'
+                : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700/60 active:translate-y-0.5 active:scale-[0.98]'
                 }`}
             >
               <tab.icon size={18} className="shrink-0" />
@@ -332,7 +332,7 @@ export default function StudentDashboard({ defaultTab }) {
       )}
 
       {/* Main Content Area */}
-      <div className="flex-grow flex-1 min-w-0 p-3 pb-16 md:px-4 md:pb-4 lg:p-0">
+      <div className="flex-grow flex-1 min-w-0 p-3 pb-6 md:px-4 md:pb-6 lg:p-0">
         <TopMenu
           pageName={activeTab === 'insights' ? 'Subject Insights & Performance' : activeTab}
           onSelectTab={switchTab}
@@ -342,7 +342,7 @@ export default function StudentDashboard({ defaultTab }) {
 
         {/* Status Alerts */}
         {success && (
-          <div className="bg-tomato-50 border border-tomato-200 text-tomato-700 py-3 px-5 rounded-xl text-xs font-semibold mb-6 flex items-center gap-2 animate-fade-in shadow-sm">
+          <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 py-3 px-5 rounded-xl text-xs font-semibold mb-6 flex items-center gap-2 animate-fade-in shadow-sm">
             <CheckCircle2 size={16} />
             <span>{success}</span>
           </div>
@@ -1239,43 +1239,6 @@ export default function StudentDashboard({ defaultTab }) {
       )}
 
 
-      {/* Mobile Bottom Navigation Bar */}
-      {(() => {
-        const mobileTabs = [
-          { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
-          { id: 'exams', label: 'Exams', icon: FileText },
-          { id: 'insights', label: 'Insights', icon: BarChart3 },
-          { id: 'events', label: 'Events', icon: Calendar },
-          { id: 'results', label: 'Results', icon: CheckCircle2 },
-          { id: 'profile', label: 'Profile', icon: Settings }
-        ];
-        const activeIdx = mobileTabs.findIndex(t => t.id === activeTab);
-        const currentIndex = activeIdx !== -1 ? activeIdx : 0;
-        const tabWidth = 100 / mobileTabs.length;
-
-        return (
-          <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-gray-800/95 backdrop-blur-md border-t border-gray-200/90 dark:border-gray-700/80 z-50 flex items-center justify-between pb-safe shadow-[0_-8px_20px_-5px_rgba(15,23,42,0.1)] dark:shadow-[0_-8px_20px_-5px_rgba(0,0,0,0.45)]">
-            {/* Animated Top Line */}
-            <div
-              className="absolute top-0 h-1 bg-[#FF6347] rounded-b-full transition-all duration-300 ease-in-out shadow-sm"
-              style={{
-                width: '28px',
-                left: `calc(${(currentIndex * tabWidth)}% + ${tabWidth / 2}% - 14px)`
-              }}
-            />
-            {mobileTabs.map(tab => (
-              <button
-                key={tab.id}
-                onClick={() => switchTab(tab.id)}
-                className={`relative flex flex-col items-center justify-center w-full py-2.5 transition-all duration-200 ${activeTab === tab.id ? 'text-[#FF6347]' : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'}`}
-              >
-                <tab.icon size={19} className={`mb-1 transition-transform duration-200 ${activeTab === tab.id ? 'scale-110' : ''}`} />
-                <span className={`font-fredoka text-[9px] truncate max-w-full transition-all duration-200 ${activeTab === tab.id ? 'font-semibold opacity-100' : 'font-medium opacity-80'}`}>{tab.label}</span>
-              </button>
-            ))}
-          </div>
-        );
-      })()}
     </div>
   );
 }

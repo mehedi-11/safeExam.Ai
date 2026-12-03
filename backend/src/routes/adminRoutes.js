@@ -13,13 +13,6 @@ router.put('/profile', adminController.updateProfile);
 // Dashboard Stats
 router.get('/dashboard-stats', adminController.getDashboardStats);
 
-// Notifications (Admin Only)
-router.get('/notifications', adminController.getNotifications);
-router.patch('/notifications/read-all', adminController.markAllNotificationsRead);
-router.patch('/notifications/:id/read', adminController.markNotificationRead);
-router.delete('/notifications/clear-read', adminController.clearReadNotifications);
-router.delete('/notifications/:id', adminController.deleteNotification);
-
 // Admin management
 router.get('/admins', adminController.getAdmins);
 router.post('/admins', adminController.addAdmin);

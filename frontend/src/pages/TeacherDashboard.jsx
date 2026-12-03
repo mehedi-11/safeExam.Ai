@@ -705,10 +705,10 @@ export default function TeacherDashboard() {
                 setError("");
                 setIsSidebarOpen(false);
               }}
-              className={`w-full flex items-center ${isCollapsed ? "lg:justify-center lg:px-0" : "gap-3 px-4"} py-3 font-josefin font-semibold text-sm rounded-xl transition-all ${
+              className={`w-full flex items-center ${isCollapsed ? "lg:justify-center lg:px-0" : "gap-3 px-4"} py-3 font-josefin font-semibold text-sm rounded-xl transition-all duration-150 select-none ${
                 activeTab === tab.id
-                  ? "bg-[#FF6347] text-white shadow-[0_4px_0_0_#c3361d] animate-fade-in"
-                  : "text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700/60"
+                  ? "bg-[#FF6347] text-white shadow-[0_4px_0_0_#c3361d] active:translate-y-1 active:shadow-[0_1px_0_0_#c3361d] animate-fade-in"
+                  : "text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700/60 active:translate-y-0.5 active:scale-[0.98]"
               }`}
             >
               <tab.icon size={18} className="shrink-0" />
@@ -739,7 +739,7 @@ export default function TeacherDashboard() {
       )}
 
       {/* Main Content Area */}
-      <div className="flex-grow flex-1 min-w-0 p-3 pb-16 md:px-4 md:pb-4 lg:p-0">
+      <div className="flex-grow flex-1 min-w-0 p-3 pb-6 md:px-4 md:pb-6 lg:p-0">
         <TopMenu
           pageName={activeTab}
           onSelectTab={(tab) => {
@@ -752,7 +752,7 @@ export default function TeacherDashboard() {
 
         {/* Status Feedback Alerts */}
         {success && (
-          <div className="bg-tomato-50 border border-tomato-200 text-tomato-700 py-3 px-5 rounded-xl text-xs font-semibold mb-6 flex items-center gap-2 animate-fade-in shadow-sm">
+          <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 py-3 px-5 rounded-xl text-xs font-semibold mb-6 flex items-center gap-2 animate-fade-in shadow-sm">
             <Check size={16} />
             <span>{success}</span>
           </div>
@@ -1266,69 +1266,6 @@ export default function TeacherDashboard() {
           {/* TAB: EXAM RESULTS */}
           {activeTab === "exam_results" && (
             <div className="space-y-6 animate-fade-in">
-              {/* Results Lightweight Stats Banner */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-2">
-                <div className="bg-gradient-to-br from-white to-gray-50 border border-gray-200/80 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Total Submissions</p>
-                      <h4 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5">
-                        {exams.reduce((sum, e) => sum + (e.submissions_count || 0), 0)}
-                      </h4>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-tomato-50 text-tomato-500 flex items-center justify-center border border-tomato-100">
-                      <FileText size={20} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-gray-500 mt-2 font-medium">Across all your exams</p>
-                </div>
-
-                <div className="bg-gradient-to-br from-white to-emerald-50/40 border border-emerald-100 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Active Exams</p>
-                      <h4 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5">
-                        {exams.filter(e => (e.submissions_count || 0) > 0).length}
-                      </h4>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center border border-emerald-200">
-                      <Check size={20} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-emerald-700 mt-2 font-medium">Exams with submissions</p>
-                </div>
-
-                <div className="bg-gradient-to-br from-white to-indigo-50/40 border border-indigo-100 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider">Current Selection</p>
-                      <h4 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5">
-                        {examResults.length}
-                      </h4>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center border border-indigo-200">
-                      <Users size={20} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-indigo-600 mt-2 font-medium">Submissions loaded</p>
-                </div>
-
-                <div className="bg-gradient-to-br from-white to-amber-50/40 border border-amber-100 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">Selected Avg Score</p>
-                      <h4 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5">
-                        {examResults.length > 0 ? (examResults.reduce((s, r) => s + (Number(r.score) || 0), 0) / examResults.length).toFixed(1) : "—"}
-                      </h4>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center border border-amber-200">
-                      <Award size={20} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-amber-700 mt-2 font-medium">Marks per submission</p>
-                </div>
-              </div>
-
               <div className="flex items-center justify-between gap-4 border-b border-gray-200 pb-6 flex-wrap">
                 <div className="flex-1 w-full max-w-md">
                   <label className="block text-xs font-bold text-gray-700 uppercase tracking-widest mb-2">
@@ -1494,66 +1431,6 @@ export default function TeacherDashboard() {
           {/* TAB: PROCTORING */}
           {activeTab === "proctoring" && (
             <div className="space-y-6 animate-fade-in">
-              {/* Proctoring Lightweight Stats Banner */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-2">
-                <div className="bg-gradient-to-br from-white to-gray-50 border border-gray-200/80 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Monitored Exams</p>
-                      <h4 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5">{exams.length}</h4>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-tomato-50 text-tomato-500 flex items-center justify-center border border-tomato-100">
-                      <FileText size={20} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-gray-500 mt-2 font-medium">Instructor exams covered</p>
-                </div>
-
-                <div className="bg-gradient-to-br from-white to-emerald-50/40 border border-emerald-100 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Live Exams</p>
-                      <h4 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5 flex items-center gap-1.5">
-                        {exams.filter(e => e.is_live).length}
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                      </h4>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center border border-emerald-200">
-                      <Activity size={20} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-emerald-700 mt-2 font-medium">Currently receiving proctor feed</p>
-                </div>
-
-                <div className="bg-gradient-to-br from-white to-red-50/40 border border-red-100 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-red-700 uppercase tracking-wider">Total Alerts</p>
-                      <h4 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5">{proctoringLogs.length}</h4>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center border border-red-200">
-                      <ShieldAlert size={20} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-red-700 mt-2 font-medium">Flagged student behaviors</p>
-                </div>
-
-                <div className="bg-gradient-to-br from-white to-indigo-50/40 border border-indigo-100 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider">High Demerits</p>
-                      <h4 className="text-xl sm:text-2xl font-black text-gray-900 mt-0.5">
-                        {proctoringLogs.filter(l => (l.demerit_points || 0) >= 5).length}
-                      </h4>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center border border-indigo-200">
-                      <ShieldCheck size={20} />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-indigo-600 mt-2 font-medium">Critical anomaly logs</p>
-                </div>
-              </div>
-
               <div className="flex justify-between items-center flex-wrap gap-4">
                 <div className="flex items-center gap-6">
                   <h3 className="text-lg font-bold text-gray-900">
@@ -1693,38 +1570,6 @@ export default function TeacherDashboard() {
 
           {activeTab === "profile" && (
             <div className="max-w-4xl mx-auto animate-fade-in space-y-8">
-              {/* Profile Lightweight Stats Banner */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-2">
-                <div className="bg-gradient-to-br from-white to-gray-50 border border-gray-200/80 rounded-2xl p-4 shadow-sm">
-                  <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Account Status</p>
-                  <h4 className="text-xl font-black text-emerald-600 mt-0.5 flex items-center gap-1.5">
-                    {profile?.status || "Approved"}
-                    <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                  </h4>
-                  <p className="text-[11px] text-gray-500 mt-1 font-medium">Verified Instructor</p>
-                </div>
-
-                <div className="bg-gradient-to-br from-white to-tomato-50/30 border border-tomato-100 rounded-2xl p-4 shadow-sm">
-                  <p className="text-[10px] font-bold text-tomato-700 uppercase tracking-wider">Exams Conducted</p>
-                  <h4 className="text-xl font-black text-gray-900 mt-0.5">{exams.length}</h4>
-                  <p className="text-[11px] text-tomato-600 mt-1 font-medium">{exams.reduce((sum, e) => sum + (e.questions_count || 0), 0)} questions created</p>
-                </div>
-
-                <div className="bg-gradient-to-br from-white to-indigo-50/30 border border-indigo-100 rounded-2xl p-4 shadow-sm">
-                  <p className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider">Events Created</p>
-                  <h4 className="text-xl font-black text-gray-900 mt-0.5">{eventsList.length}</h4>
-                  <p className="text-[11px] text-indigo-600 mt-1 font-medium">{eventsList.reduce((sum, e) => sum + (e.registration_count || 0), 0)} attendee enrollments</p>
-                </div>
-
-                <div className="bg-gradient-to-br from-white to-amber-50/30 border border-amber-100 rounded-2xl p-4 shadow-sm">
-                  <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">Experience</p>
-                  <h4 className="text-xl font-black text-gray-900 mt-0.5">
-                    {profile?.years_of_experience ? `${profile.years_of_experience} Years` : "Faculty"}
-                  </h4>
-                  <p className="text-[11px] text-amber-700 mt-1 font-medium">{profile?.university || "Computer Science"}</p>
-                </div>
-              </div>
-
               {/* Profile Card with Banner */}
               <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden relative">
                 
@@ -2994,46 +2839,6 @@ export default function TeacherDashboard() {
           )}
         </div>
       </Modal>
-
-
-      {/* Mobile Bottom Navigation Bar */}
-      {(() => {
-        const mobileTabs = [
-          { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
-          { id: 'academic_exams', label: 'Academic', icon: FileText },
-          { id: 'event_exams', label: 'Event Exam', icon: FileQuestion },
-          { id: 'exam_results', label: 'Results', icon: Award },
-          { id: 'proctoring', label: 'Proctoring', icon: Camera },
-          { id: 'events', label: 'Events', icon: Calendar },
-          { id: 'profile', label: 'Profile', icon: Settings }
-        ];
-        const activeIdx = mobileTabs.findIndex(t => t.id === activeTab);
-        const currentIndex = activeIdx !== -1 ? activeIdx : 0;
-        const tabWidth = 100 / mobileTabs.length;
-
-        return (
-          <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-gray-800/95 backdrop-blur-md border-t border-gray-200/90 dark:border-gray-700/80 z-50 flex items-center justify-between pb-safe shadow-[0_-8px_20px_-5px_rgba(15,23,42,0.1)] dark:shadow-[0_-8px_20px_-5px_rgba(0,0,0,0.45)]">
-            {/* Animated Top Line */}
-            <div 
-              className="absolute top-0 h-1 bg-[#FF6347] rounded-b-full transition-all duration-300 ease-in-out shadow-sm"
-              style={{
-                width: '28px',
-                left: `calc(${(currentIndex * tabWidth)}% + ${tabWidth / 2}% - 14px)`
-              }}
-            />
-            {mobileTabs.map(tab => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`relative flex flex-col items-center justify-center w-full py-2.5 transition-all duration-200 ${activeTab === tab.id ? 'text-[#FF6347]' : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'}`}
-              >
-                <tab.icon size={19} className={`mb-1 transition-transform duration-200 ${activeTab === tab.id ? 'scale-110' : ''}`} />
-                <span className={`font-fredoka text-[9px] truncate max-w-full transition-all duration-200 ${activeTab === tab.id ? 'font-semibold opacity-100' : 'font-medium opacity-80'}`}>{tab.label}</span>
-              </button>
-            ))}
-          </div>
-        );
-      })()}
     </div>
   );
 }

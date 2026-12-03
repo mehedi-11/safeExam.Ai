@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Search,
-  Bell,
   User,
   KeyRound,
   LogOut,
@@ -18,13 +17,6 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
-import { formatDateTime } from '../utils/dateTime';
-import {
-  NOTIF_EVENT,
-  fetchAdminNotifications,
-  markAllNotificationsRead,
-  markNotificationRead,
-} from '../utils/notifications';
 
 const ROLE_QUICK_LINKS = {
   admin: [
@@ -34,7 +26,6 @@ const ROLE_QUICK_LINKS = {
     { group: 'Exams & Security', label: 'Live Proctoring', tab: 'proctoring', path: '/dashboard/admin', icon: Camera },
     { group: 'Community', label: 'Events', tab: 'events', path: '/dashboard/admin', icon: Calendar },
     { group: 'Account & System', label: 'Admin Profile', tab: 'settings', path: '/dashboard/admin', icon: Settings },
-    { group: 'Account & System', label: 'Notifications', tab: 'notifications', path: '/dashboard/admin/notifications', icon: Bell },
   ],
   teacher: [
     { group: 'Sections', label: 'Dashboard Overview', tab: 'dashboard', path: '/dashboard/teacher', icon: LayoutDashboard },
@@ -62,26 +53,7 @@ export default function TopMenu({ pageName, rightContent, onSelectTab, searchIte
 
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
-  const [notifications, setNotifications] = useState([]);
-
-  useEffect(() => {
-    if (role !== 'admin') return;
-    const sync = async () => {
-      const data = await fetchAdminNotifications();
-      setNotifications(data);
-    };
-    sync();
-    const interval = setInterval(sync, 15000);
-    window.addEventListener(NOTIF_EVENT, sync);
-    return () => {
-      clearInterval(interval);
-      window.removeEventListener(NOTIF_EVENT, sync);
-    };
-  }, [role]);
-
-  const unreadCount = notifications.filter((n) => !n.read).length;
 
   const groupedResults = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -99,32 +71,14 @@ export default function TopMenu({ pageName, rightContent, onSelectTab, searchIte
         item.group?.toLowerCase().includes(q)
     );
 
-    const adminNotifItems =
-      role === 'admin'
-        ? notifications
-          .filter(
-            (n) =>
-              n.title.toLowerCase().includes(q) ||
-              n.category.toLowerCase().includes(q)
-          )
-          .slice(0, 3)
-          .map((n) => ({
-            group: 'Notifications',
-            label: n.title,
-            path: '/dashboard/admin/notifications',
-            tab: null,
-            icon: Bell,
-          }))
-        : [];
-
-    const combined = [...sectionItems, ...dynamicItems, ...adminNotifItems];
+    const combined = [...sectionItems, ...dynamicItems];
 
     return combined.reduce((acc, item) => {
       if (!acc[item.group]) acc[item.group] = [];
       acc[item.group].push(item);
       return acc;
     }, {});
-  }, [query, role, searchItems, notifications]);
+  }, [query, role, searchItems]);
 
   const handleSelectResult = (item) => {
     setQuery('');
@@ -203,104 +157,9 @@ export default function TopMenu({ pageName, rightContent, onSelectTab, searchIte
         )}
       </div>
 
-      {/* Right: Optional rightContent + Admin-Only Notifications + Dark/Light Toggle + Icon-Only Avatar Dropdown */}
+      {/* Right: Optional rightContent + Dark/Light Toggle + Icon-Only Avatar Dropdown */}
       <div className="flex items-center gap-2.5 shrink-0">
         {rightContent && <div className="flex items-center">{rightContent}</div>}
-
-        {/* Notifications Bell — Restricted to Admin Only */}
-        {role === 'admin' && (
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => {
-                setNotifOpen((p) => !p);
-                setAvatarOpen(false);
-              }}
-              aria-label="Admin Notifications"
-              className="tomato-btn-outline !p-2.5 !rounded-xl relative"
-            >
-              <Bell className="w-4 h-4" />
-              {unreadCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FF6347] text-white font-fredoka text-[10px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-gray-800">
-                  {unreadCount}
-                </span>
-              )}
-            </button>
-
-            {notifOpen && (
-              <>
-                <div
-                  className="fixed inset-0 z-10"
-                  onClick={() => setNotifOpen(false)}
-                />
-                <div className="absolute right-0 mt-3 w-80 card-3d p-3 z-20 space-y-2.5">
-                  <div className="flex items-center justify-between px-1">
-                    <p className="font-josefin font-bold text-xs uppercase tracking-wider text-gray-400">
-                      Admin Notifications
-                    </p>
-                    {unreadCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={markAllNotificationsRead}
-                        className="text-[11px] font-fredoka font-semibold text-[#FF6347] hover:underline"
-                      >
-                        Mark all read
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="space-y-1.5 max-h-64 overflow-y-auto">
-                    {notifications.slice(0, 4).map((n) => (
-                      <button
-                        key={n._id}
-                        type="button"
-                        onClick={() => {
-                          markNotificationRead(n._id);
-                          setNotifOpen(false);
-                          if (onSelectTab) {
-                            onSelectTab('notifications');
-                          } else {
-                            navigate('/dashboard/admin/notifications');
-                          }
-                        }}
-                        className={`w-full text-left p-2.5 rounded-xl text-xs space-y-0.5 transition-colors ${!n.read
-                          ? 'bg-[#FF6347]/10 hover:bg-[#FF6347]/15 border border-[#FF6347]/20'
-                          : 'bg-gray-50 dark:bg-gray-900/70 hover:bg-gray-100 dark:hover:bg-gray-800'
-                          }`}
-                      >
-                        <p className="text-gray-800 dark:text-gray-200 font-semibold line-clamp-1">
-                          {n.title}
-                        </p>
-                        <p className="text-gray-500 dark:text-gray-400 line-clamp-1">
-                          {n.message}
-                        </p>
-                        <p className="text-[10px] text-gray-400 font-quantico">
-                          {formatDateTime(n.created_at)}
-                        </p>
-                      </button>
-                    ))}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setNotifOpen(false);
-                      if (onSelectTab) {
-                        onSelectTab('notifications');
-                      } else {
-                        navigate('/dashboard/admin/notifications');
-                      }
-                    }}
-                    className="tomato-btn w-full !py-2 text-xs"
-                  >
-                    <span>View All Notifications</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        )}
 
         <ThemeToggle />
 
@@ -308,10 +167,7 @@ export default function TopMenu({ pageName, rightContent, onSelectTab, searchIte
         <div className="relative">
           <button
             type="button"
-            onClick={() => {
-              setAvatarOpen((p) => !p);
-              setNotifOpen(false);
-            }}
+            onClick={() => setAvatarOpen((p) => !p)}
             aria-label="Account menu"
             title={user.name || 'Account'}
             className="tomato-btn !p-2.5 !rounded-xl"

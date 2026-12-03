@@ -6,7 +6,6 @@ const StudentAnswer = require('../models/StudentAnswer');
 const ProctoringLog = require('../models/ProctoringLog');
 const Student = require('../models/Student');
 const Event = require('../models/Event');
-const notifyAdmin = require('../utils/notifyAdmin');
 const EventRegistration = require('../models/EventRegistration');
 const bcrypt = require('bcryptjs');
 
@@ -152,22 +151,6 @@ exports.createExam = async (req, res) => {
     });
     await newExam.save();
 
-    if (event_id) {
-      await notifyAdmin({
-        title: 'Exam Created Under Event',
-        message: `Exam "${title}" was created under an event.`,
-        category: 'Exam',
-        severity: 'success',
-      });
-    } else {
-      await notifyAdmin({
-        title: 'New Exam Created',
-        message: `Exam "${title}" (${duration_minutes} mins) was created.`,
-        category: 'Exam',
-        severity: 'success',
-      });
-    }
-
     return res.status(201).json({ message: 'Exam created successfully', examId: newExam._id });
   } catch (error) {
     console.error(error);
@@ -285,15 +268,6 @@ exports.toggleExamLive = async (req, res) => {
     if (is_live) exam.exam_date = new Date();
     
     await exam.save();
-
-    if (is_live) {
-      await notifyAdmin({
-        title: 'Exam Went Live',
-        message: `Exam "${exam.title}" is now LIVE.`,
-        category: 'Exam',
-        severity: 'warning',
-      });
-    }
 
     const statusStr = is_live ? 'LIVE' : 'OFFLINE';
 

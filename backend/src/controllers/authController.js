@@ -4,7 +4,6 @@ const Student = require('../models/Student');
 const LoginAttempt = require('../models/LoginAttempt');
 const Otp = require('../models/Otp');
 const { sendOtpEmail } = require('../utils/sendEmail');
-const notifyAdmin = require('../utils/notifyAdmin');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
@@ -151,13 +150,6 @@ exports.registerTeacher = async (req, res) => {
     // Invalidate consumed OTP
     await Otp.deleteMany({ email: normalizedEmail, purpose: 'registration' });
 
-    await notifyAdmin({
-      title: 'New Teacher Registered',
-      message: `${name} (${normalizedEmail}) registered and is awaiting approval.`,
-      category: 'User',
-      severity: 'warning',
-    });
-
     return res.status(201).json({ message: 'Teacher registration request submitted. Awaiting Admin approval.' });
   } catch (error) {
     console.error(error);
@@ -204,13 +196,6 @@ exports.registerStudent = async (req, res) => {
 
     // Invalidate consumed OTP
     await Otp.deleteMany({ email: normalizedEmail, purpose: 'registration' });
-
-    await notifyAdmin({
-      title: 'New Student Registered',
-      message: `${name} (ID: ${normalizedId}) joined the platform.`,
-      category: 'User',
-      severity: 'success',
-    });
 
     return res.status(201).json({ message: 'Student registration successful. You can now login.' });
   } catch (error) {
@@ -296,12 +281,6 @@ exports.teacherLogin = async (req, res) => {
     if (!isMatch) {
       const suspendStatus = await handleFailedLogin(email, 'teacher');
       if (suspendStatus === 'suspended') {
-        await notifyAdmin({
-          title: 'Teacher Auto-Blocked',
-          message: `Teacher account (${email}) was auto-suspended after multiple failed logins.`,
-          category: 'Security',
-          severity: 'error',
-        });
         return res.json({ success: false, message: 'Your account has been suspended due to multiple failed login attempts. Contact support.' });
       }
       return res.json({ success: false, message: 'Invalid credentials' });
@@ -364,12 +343,6 @@ exports.studentLogin = async (req, res) => {
     if (!isMatch) {
       const suspendStatus = await handleFailedLogin(studentId, 'student');
       if (suspendStatus === 'suspended') {
-        await notifyAdmin({
-          title: 'Student Auto-Blocked',
-          message: `Student account (ID: ${studentId}) was auto-suspended after multiple failed logins.`,
-          category: 'Security',
-          severity: 'error',
-        });
         return res.json({ success: false, message: 'Your account has been suspended due to multiple failed login attempts. Contact support.' });
       }
       return res.json({ success: false, message: 'Invalid credentials' });

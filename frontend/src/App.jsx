@@ -5,7 +5,6 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import AdminDashboard from './pages/AdminDashboard';
-import AdminNotifications from './pages/AdminNotifications';
 import TeacherDashboard from './pages/TeacherDashboard';
 import StudentDashboard from './pages/StudentDashboard';
 import ExamInterface from './pages/ExamInterface';
@@ -45,16 +44,6 @@ function App() {
           element={
             <ProtectedRoute allowedRole="admin">
               <AdminDashboard />
-            </ProtectedRoute>
-          } 
-        />
-
-        {/* Admin Notifications (Admin Only) */}
-        <Route 
-          path="/dashboard/admin/notifications" 
-          element={
-            <ProtectedRoute allowedRole="admin">
-              <AdminNotifications />
             </ProtectedRoute>
           } 
         />
